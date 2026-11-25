@@ -39,6 +39,12 @@ pub const FlexWrap = enum(c_int) {
     wrap = c.XENT_FLEX_WRAP,
 };
 
+pub const AccessView = enum(c_int) {
+    content = c.XTK_ACCESS_VIEW_CONTENT,
+    control = c.XTK_ACCESS_VIEW_CONTROL,
+    raw = c.XTK_ACCESS_VIEW_RAW,
+};
+
 pub const AppBarMode = enum(c_int) {
     compact = c.XTK_APPBAR_COMPACT,
     minimal = c.XTK_APPBAR_MINIMAL,
@@ -70,6 +76,13 @@ pub const Clock = enum(c_int) {
     h24 = c.XTK_CLOCK_24H,
 };
 
+pub const DialogButton = enum(c_int) {
+    none = c.XTK_DIALOG_BUTTON_NONE,
+    primary = c.XTK_DIALOG_BUTTON_PRIMARY,
+    secondary = c.XTK_DIALOG_BUTTON_SECONDARY,
+    close = c.XTK_DIALOG_BUTTON_CLOSE,
+};
+
 pub const DropOperation = enum(c_int) {
     none = c.XTK_DROP_NONE,
     copy = c.XTK_DROP_COPY,
@@ -95,6 +108,19 @@ pub const FontWeight = enum(c_int) {
     black = c.XTK_FONT_BLACK,
 };
 
+pub const HeadingLevel = enum(c_int) {
+    none = c.XTK_HEADING_NONE,
+    level1 = c.XTK_HEADING_LEVEL1,
+    level2 = c.XTK_HEADING_LEVEL2,
+    level3 = c.XTK_HEADING_LEVEL3,
+    level4 = c.XTK_HEADING_LEVEL4,
+    level5 = c.XTK_HEADING_LEVEL5,
+    level6 = c.XTK_HEADING_LEVEL6,
+    level7 = c.XTK_HEADING_LEVEL7,
+    level8 = c.XTK_HEADING_LEVEL8,
+    level9 = c.XTK_HEADING_LEVEL9,
+};
+
 pub const ImageStretch = enum(c_int) {
     none = c.XTK_IMAGE_NONE,
     fill = c.XTK_IMAGE_FILL,
@@ -115,11 +141,32 @@ pub const LabelPosition = enum(c_int) {
     collapsed = c.XTK_LABEL_COLLAPSED,
 };
 
+pub const Landmark = enum(c_int) {
+    none = c.XTK_LANDMARK_NONE,
+    custom = c.XTK_LANDMARK_CUSTOM,
+    form = c.XTK_LANDMARK_FORM,
+    main = c.XTK_LANDMARK_MAIN,
+    navigation = c.XTK_LANDMARK_NAVIGATION,
+    search = c.XTK_LANDMARK_SEARCH,
+};
+
 pub const ListSelMode = enum(c_int) {
     single = c.XTK_LIST_SELECT_SINGLE,
     none = c.XTK_LIST_SELECT_NONE,
     multiple = c.XTK_LIST_SELECT_MULTIPLE,
     extended = c.XTK_LIST_SELECT_EXTENDED,
+};
+
+pub const LiveSetting = enum(c_int) {
+    off = c.XTK_LIVE_OFF,
+    polite = c.XTK_LIVE_POLITE,
+    assertive = c.XTK_LIVE_ASSERTIVE,
+};
+
+pub const NavBackButton = enum(c_int) {
+    auto = c.XTK_NAV_BACK_AUTO,
+    visible = c.XTK_NAV_BACK_VISIBLE,
+    collapsed = c.XTK_NAV_BACK_COLLAPSED,
 };
 
 pub const NavKind = enum(c_int) {
@@ -128,6 +175,25 @@ pub const NavKind = enum(c_int) {
     separator = c.XTK_NAV_SEPARATOR,
     footer = c.XTK_NAV_FOOTER,
     child = c.XTK_NAV_CHILD,
+    footer_header = c.XTK_NAV_FOOTER_HEADER,
+};
+
+pub const NavPaneMode = enum(c_int) {
+    auto = c.XTK_NAV_PANE_AUTO,
+    left = c.XTK_NAV_PANE_LEFT,
+    top = c.XTK_NAV_PANE_TOP,
+    left_compact = c.XTK_NAV_PANE_LEFT_COMPACT,
+    left_minimal = c.XTK_NAV_PANE_LEFT_MINIMAL,
+};
+
+pub const NavSlot = enum(c_int) {
+    content = c.XTK_NAV_SLOT_CONTENT,
+    header = c.XTK_NAV_SLOT_HEADER,
+    custom = c.XTK_NAV_SLOT_CUSTOM,
+    footer = c.XTK_NAV_SLOT_FOOTER,
+    search = c.XTK_NAV_SLOT_SEARCH,
+    page_header = c.XTK_NAV_SLOT_PAGE_HEADER,
+    content_overlay = c.XTK_NAV_SLOT_CONTENT_OVERLAY,
 };
 
 pub const OverflowButton = enum(c_int) {
@@ -137,16 +203,16 @@ pub const OverflowButton = enum(c_int) {
 };
 
 pub const PagerButtonVis = enum(c_int) {
-    auto = c.XTK_PAGER_BUTTON_AUTO,
-    always = c.XTK_PAGER_BUTTON_ALWAYS,
-    hidden_edge = c.XTK_PAGER_BUTTON_HIDDEN_EDGE,
-    none = c.XTK_PAGER_BUTTON_NONE,
+    visible = c.XTK_PAGER_BUTTON_VISIBLE,
+    hidden_on_edge = c.XTK_PAGER_BUTTON_HIDDEN_ON_EDGE,
+    hidden = c.XTK_PAGER_BUTTON_HIDDEN,
 };
 
 pub const PagerDisplayMode = enum(c_int) {
     auto = c.XTK_PAGER_DISPLAY_AUTO,
-    number_panel = c.XTK_PAGER_DISPLAY_NUMBER_PANEL,
-    number_text = c.XTK_PAGER_DISPLAY_NUMBER_TEXT,
+    combo_box = c.XTK_PAGER_DISPLAY_COMBO_BOX,
+    number_box = c.XTK_PAGER_DISPLAY_NUMBER_BOX,
+    button_panel = c.XTK_PAGER_DISPLAY_BUTTON_PANEL,
 };
 
 pub const PipsNavVis = enum(c_int) {
@@ -307,6 +373,114 @@ pub fn Container(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn dir(b: Self, v: StackDirection) Self {
             b.el.prop(c.XTK_PROP_ORIENTATION, .{ .enumeration = @intCast(@backingInt(v)) });
             return b;
@@ -446,6 +620,114 @@ pub fn Text(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn fontsize(b: Self, v: f32) Self {
             b.el.prop(c.XTK_PROP_FONT_SIZE, .{ .f32 = v });
             return b;
@@ -537,6 +819,114 @@ pub fn Button(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -612,6 +1002,114 @@ pub fn Toggle(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -681,6 +1179,114 @@ pub fn Checkbox(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -766,6 +1372,114 @@ pub fn Radio(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -837,6 +1551,114 @@ pub fn Switch(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -902,6 +1724,114 @@ pub fn Slider(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -1027,6 +1957,114 @@ pub fn Textbox(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -1104,6 +2142,114 @@ pub fn Scroll(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn dir(b: Self, v: StackDirection) Self {
@@ -1221,6 +2367,114 @@ pub fn Image(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn src(b: Self, v: u64) Self {
             b.el.prop(c.XTK_PROP_IMAGE_SOURCE, .{ .resource = v });
             return b;
@@ -1306,6 +2560,114 @@ pub fn Progress(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn min(b: Self, v: f32) Self {
@@ -1401,6 +2763,114 @@ pub fn List(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -1510,6 +2980,114 @@ pub fn Tab(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
     };
 }
 
@@ -1567,6 +3145,114 @@ pub fn Card(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn dir(b: Self, v: StackDirection) Self {
@@ -1708,6 +3394,114 @@ pub fn Divider(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
     };
 }
 
@@ -1767,6 +3561,114 @@ pub fn Canvas(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
     };
 }
 
@@ -1824,6 +3726,114 @@ pub fn Password(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -1891,6 +3901,114 @@ pub fn Number(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -1980,6 +4098,114 @@ pub fn Link(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -2051,6 +4277,114 @@ pub fn Repeat(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -2120,6 +4454,114 @@ pub fn Progressring(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn min(b: Self, v: f32) Self {
@@ -2205,6 +4647,114 @@ pub fn Badge(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn badgemode(b: Self, v: BadgeMode) Self {
             b.el.prop(c.XTK_PROP_BADGE_MODE, .{ .enumeration = @intCast(@backingInt(v)) });
             return b;
@@ -2276,6 +4826,114 @@ pub fn Tooltip(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn open(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_OPEN, .{ .bool = v });
             return b;
@@ -2341,6 +4999,114 @@ pub fn Flyout(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn open(b: Self, v: bool) Self {
@@ -2410,6 +5176,114 @@ pub fn Menufly(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn open(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_OPEN, .{ .bool = v });
             return b;
@@ -2475,6 +5349,114 @@ pub fn Dropdown(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -2552,6 +5534,114 @@ pub fn Split(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -2621,6 +5711,114 @@ pub fn Combo(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -2714,6 +5912,114 @@ pub fn Expander(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn expanded(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_EXPANDED, .{ .bool = v });
             return b;
@@ -2783,6 +6089,114 @@ pub fn Exphead(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn icon(b: Self, v: []const u8) Self {
@@ -2858,6 +6272,114 @@ pub fn Expbody(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn dir(b: Self, v: StackDirection) Self {
@@ -3003,6 +6525,114 @@ pub fn Infobar(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn severity(b: Self, v: InfoBarSeverity) Self {
             b.el.prop(c.XTK_PROP_SEVERITY, .{ .enumeration = @intCast(@backingInt(v)) });
             return b;
@@ -3074,6 +6704,114 @@ pub fn Dialog(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn text(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TEXT, .{ .str = v });
             return b;
@@ -3092,6 +6830,10 @@ pub fn Dialog(comptime A: type) type {
         }
         pub fn contenth(b: Self, v: f32) Self {
             b.el.prop(c.XTK_PROP_CONTENT_HEIGHT, .{ .f32 = v });
+            return b;
+        }
+        pub fn default_button(b: Self, v: DialogButton) Self {
+            b.el.prop(c.XTK_PROP_DIALOG_DEFAULT_BUTTON, .{ .enumeration = @intCast(@backingInt(v)) });
             return b;
         }
         pub fn open(b: Self, v: bool) Self {
@@ -3163,6 +6905,114 @@ pub fn Dialogbody(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn dir(b: Self, v: StackDirection) Self {
@@ -3304,6 +7154,114 @@ pub fn Menubar(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
     };
 }
 
@@ -3361,6 +7319,114 @@ pub fn Menuitem(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn icon(b: Self, v: []const u8) Self {
@@ -3438,6 +7504,114 @@ pub fn Nav(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -3446,12 +7620,40 @@ pub fn Nav(comptime A: type) type {
             b.el.prop(c.XTK_PROP_SELECTED_INDEX, .{ .i32 = v });
             return b;
         }
+        pub fn display(b: Self, v: NavPaneMode) Self {
+            b.el.prop(c.XTK_PROP_DISPLAY_MODE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn settings_visible(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_SETTINGS_VISIBLE, .{ .bool = v });
+            return b;
+        }
+        pub fn pane_title(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_PANE_TITLE, .{ .str = v });
+            return b;
+        }
+        pub fn always_show_header(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_ALWAYS_SHOW_HEADER, .{ .bool = v });
+            return b;
+        }
+        pub fn back_button(b: Self, v: NavBackButton) Self {
+            b.el.prop(c.XTK_PROP_NAV_BACK_BUTTON, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn back_enabled(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_NAV_BACK_ENABLED, .{ .bool = v });
+            return b;
+        }
         pub fn onSelect(b: Self, f: *const fn (i32) A.Msg) Self {
             b.el.on(c.XTK_EVENT_SELECT, .{ .i32 = f });
             return b;
         }
         pub fn onInvoke(b: Self, msg: A.Msg) Self {
             b.el.on(c.XTK_EVENT_INVOKE, .{ .value = msg });
+            return b;
+        }
+        pub fn onBackrequested(b: Self, msg: A.Msg) Self {
+            b.el.on(c.XTK_EVENT_BACK_REQUESTED, .{ .value = msg });
             return b;
         }
     };
@@ -3511,6 +7713,114 @@ pub fn Navitem(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn icon(b: Self, v: []const u8) Self {
@@ -3586,6 +7896,114 @@ pub fn Tabs(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -3671,6 +8089,114 @@ pub fn Tabitem(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn icon(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_ICON, .{ .str = v });
             return b;
@@ -3750,6 +8276,114 @@ pub fn Listitem(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn icon(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_ICON, .{ .str = v });
             return b;
@@ -3823,6 +8457,114 @@ pub fn Listbox(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -3928,6 +8670,114 @@ pub fn Gridview(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -4031,6 +8881,114 @@ pub fn Repeater(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -4124,6 +9082,114 @@ pub fn Itemsview(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -4229,6 +9295,114 @@ pub fn Flip(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn sel(b: Self, v: i32) Self {
             b.el.prop(c.XTK_PROP_SELECTED_INDEX, .{ .i32 = v });
             return b;
@@ -4298,6 +9472,114 @@ pub fn Pips(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn sel(b: Self, v: i32) Self {
@@ -4387,6 +9669,114 @@ pub fn Suggest(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -4470,6 +9860,114 @@ pub fn Togglesplit(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -4539,6 +10037,114 @@ pub fn Radiogroup(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -4622,6 +10228,114 @@ pub fn Rating(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn value(b: Self, v: f64) Self {
@@ -4711,6 +10425,114 @@ pub fn Selector(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -4790,6 +10612,114 @@ pub fn Selectoritem(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn icon(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_ICON, .{ .str = v });
             return b;
@@ -4863,6 +10793,114 @@ pub fn Breadcrumb(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -4944,6 +10982,114 @@ pub fn Crumb(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn icon(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_ICON, .{ .str = v });
             return b;
@@ -5021,6 +11167,114 @@ pub fn Teachtip(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn text(b: Self, v: []const u8) Self {
@@ -5134,6 +11388,114 @@ pub fn Tree(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -5221,6 +11583,114 @@ pub fn Treeitem(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn icon(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_ICON, .{ .str = v });
             return b;
@@ -5298,6 +11768,114 @@ pub fn Refresh(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn direction(b: Self, v: PullDirection) Self {
@@ -5379,6 +11957,114 @@ pub fn Avatar(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn text(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TEXT, .{ .str = v });
             return b;
@@ -5397,6 +12083,14 @@ pub fn Avatar(comptime A: type) type {
         }
         pub fn badgevalue(b: Self, v: i32) Self {
             b.el.prop(c.XTK_PROP_BADGE_VALUE, .{ .i32 = v });
+            return b;
+        }
+        pub fn badgeimage(b: Self, v: u64) Self {
+            b.el.prop(c.XTK_PROP_BADGE_IMAGE_SOURCE, .{ .resource = v });
+            return b;
+        }
+        pub fn badgetext(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_BADGE_TEXT, .{ .str = v });
             return b;
         }
         pub fn group(b: Self, v: bool) Self {
@@ -5462,6 +12156,114 @@ pub fn Pager(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn sel(b: Self, v: i32) Self {
             b.el.prop(c.XTK_PROP_SELECTED_INDEX, .{ .i32 = v });
             return b;
@@ -5496,6 +12298,10 @@ pub fn Pager(comptime A: type) type {
         }
         pub fn suffix(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_SUFFIX, .{ .str = v });
+            return b;
+        }
+        pub fn hideends(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_HIDE_ENDS, .{ .bool = v });
             return b;
         }
         pub fn onSelect(b: Self, f: *const fn (i32) A.Msg) Self {
@@ -5565,6 +12371,114 @@ pub fn Splitview(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn dir(b: Self, v: StackDirection) Self {
             b.el.prop(c.XTK_PROP_ORIENTATION, .{ .enumeration = @intCast(@backingInt(v)) });
             return b;
@@ -5611,6 +12525,10 @@ pub fn Splitview(comptime A: type) type {
         }
         pub fn compactlen(b: Self, v: f32) Self {
             b.el.prop(c.XTK_PROP_COMPACT_PANE_LENGTH, .{ .f32 = v });
+            return b;
+        }
+        pub fn onOpen(b: Self, f: *const fn (bool) A.Msg) Self {
+            b.el.on(c.XTK_EVENT_OPEN, .{ .bool = f });
             return b;
         }
     };
@@ -5670,6 +12588,114 @@ pub fn Splitpane(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn dir(b: Self, v: StackDirection) Self {
@@ -5811,6 +12837,114 @@ pub fn Splitbody(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn dir(b: Self, v: StackDirection) Self {
             b.el.prop(c.XTK_PROP_ORIENTATION, .{ .enumeration = @intCast(@backingInt(v)) });
             return b;
@@ -5950,6 +13084,114 @@ pub fn Titlebar(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn text(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TEXT, .{ .str = v });
             return b;
@@ -6039,6 +13281,114 @@ pub fn Scrollbar(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -6136,6 +13486,114 @@ pub fn Looping(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -6223,6 +13681,114 @@ pub fn Datepicker(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -6302,6 +13868,114 @@ pub fn Timepicker(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -6379,6 +14053,114 @@ pub fn Calendar(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn enabled(b: Self, v: bool) Self {
@@ -6464,6 +14246,114 @@ pub fn Colorpicker(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -6547,6 +14437,114 @@ pub fn Colheader(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
     };
 }
 
@@ -6584,6 +14582,114 @@ pub fn Colitem(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn @"align"(b: Self, v: TextAlign) Self {
@@ -6673,6 +14779,114 @@ pub fn Commandbar(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn enabled(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_ENABLED, .{ .bool = v });
             return b;
@@ -6760,6 +14974,114 @@ pub fn Appbarbutton(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn text(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TEXT, .{ .str = v });
             return b;
@@ -6845,6 +15167,114 @@ pub fn Appbartoggle(comptime A: type) type {
         }
         pub fn tip(b: Self, v: []const u8) Self {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
             return b;
         }
         pub fn text(b: Self, v: []const u8) Self {
@@ -6938,6 +15368,114 @@ pub fn Appbarsep(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
         pub fn secondary(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_SECONDARY, .{ .bool = v });
             return b;
@@ -7005,9 +15543,160 @@ pub fn Groupheader(comptime A: type) type {
             b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
             return b;
         }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
     };
 }
 
 pub fn groupheader(ui: anytype) Groupheader(@TypeOf(ui.*).App) {
     return .{ .el = ui.el(c.XTK_CTRL_GROUPHEADER, &c.flux_ctrl_groupheader) };
+}
+
+pub fn Navslot(comptime A: type) type {
+    return struct {
+        el: rt.El(A),
+        const Self = @This();
+        pub fn key(b: Self, k: u64) Self {
+            b.el.key(k);
+            return b;
+        }
+        pub fn child(b: Self, kid: anytype) Self {
+            b.el.child(rt.toEl(A, kid));
+            return b;
+        }
+        pub fn w(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_WIDTH, .{ .f32 = v });
+            return b;
+        }
+        pub fn h(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_HEIGHT, .{ .f32 = v });
+            return b;
+        }
+        pub fn grow(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_GROW, .{ .f32 = v });
+            return b;
+        }
+        pub fn shrink(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_SHRINK, .{ .f32 = v });
+            return b;
+        }
+        pub fn self(b: Self, v: FlexAlign) Self {
+            b.el.prop(c.XTK_PROP_ALIGN_SELF, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn slot(b: Self, v: NavSlot) Self {
+            b.el.prop(c.XTK_PROP_NAV_SLOT, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+    };
+}
+
+pub fn navslot(ui: anytype) Navslot(@TypeOf(ui.*).App) {
+    return .{ .el = ui.el(c.XTK_CTRL_NAVSLOT, &c.flux_ctrl_navslot) };
 }
