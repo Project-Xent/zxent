@@ -324,7 +324,7 @@ fn wide(text: []const u8) ?[:0]u16 {
     return std.unicode.utf8ToUtf16LeAllocZ(alloc, text) catch null;
 }
 
-pub fn run(title: []const u8, width: c_int, height: c_int, theme: c_int, comptime cfg: Cfg) u8 {
+pub fn run(title: []const u8, width: c_int, height: c_int, theme: c_int, backdrop: c_int, comptime cfg: Cfg) u8 {
     const wtitle = wide(title) orelse return 1;
     defer alloc.free(wtitle);
     var app_cfg = std.mem.zeroes(c.FluxAppCfg);
@@ -332,7 +332,7 @@ pub fn run(title: []const u8, width: c_int, height: c_int, theme: c_int, comptim
     app_cfg.width = width;
     app_cfg.height = height;
     app_cfg.theme = @intCast(theme);
-    app_cfg.backdrop = c.FLUX_BACKDROP_MICA;
+    app_cfg.backdrop = @intCast(backdrop);
     const flux = c.flux_app_create(&app_cfg) orelse return 1;
     defer c.flux_app_destroy(flux);
     const xhost = c.flux_app_attachhost(flux) orelse return 1;

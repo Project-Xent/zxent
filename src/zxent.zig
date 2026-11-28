@@ -7,6 +7,7 @@ pub const ItemFn = rt.ItemFn;
 pub const ScrollPos = rt.ScrollPos;
 pub const Value = rt.Value;
 pub const Theme = rt.Theme;
+pub const Backdrop = rt.Backdrop;
 pub const Window = rt.Window;
 pub const Channel = rt.Channel;
 pub const run = rt.run;

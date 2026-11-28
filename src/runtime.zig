@@ -241,11 +241,19 @@ pub const Theme = enum(c_int) {
     dark = c.FLUX_THEME_DARK,
 };
 
+pub const Backdrop = enum(c_int) {
+    none = c.FLUX_BACKDROP_NONE,
+    mica = c.FLUX_BACKDROP_MICA,
+    mica_alt = c.FLUX_BACKDROP_MICA_ALT,
+    acrylic = c.FLUX_BACKDROP_ACRYLIC,
+};
+
 pub const Window = struct {
     title: []const u8 = "zxent",
     width: c_int = 960,
     height: c_int = 640,
     theme: Theme = .system,
+    backdrop: Backdrop = .mica,
 };
 
 pub fn run(comptime A: type, window: Window, model: A) u8 {
@@ -262,7 +270,7 @@ pub fn app(comptime A: type, comptime window: Window, comptime initial: A) type 
         }
 
         pub fn runHot(comptime cfg: hot.Cfg) u8 {
-            return hot.run(window.title, window.width, window.height, @intCast(@backingInt(window.theme)), cfg);
+            return hot.run(window.title, window.width, window.height, @intCast(@backingInt(window.theme)), @intCast(@backingInt(window.backdrop)), cfg);
         }
     };
 }
@@ -639,7 +647,7 @@ fn Runtime(comptime A: type) type {
             cfg.width = window.width;
             cfg.height = window.height;
             cfg.theme = @intCast(@backingInt(window.theme));
-            cfg.backdrop = c.FLUX_BACKDROP_MICA;
+            cfg.backdrop = @intCast(@backingInt(window.backdrop));
             const flux = c.flux_app_create(&cfg) orelse return 1;
             const host = c.flux_app_attachhost(flux) orelse {
                 c.flux_app_destroy(flux);
