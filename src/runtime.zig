@@ -1,7 +1,9 @@
 const std = @import("std");
 const c = @import("c");
+const options = @import("zxent_options");
+const hot = @import("hot.zig");
 
-const gpa = std.heap.smp_allocator;
+const gpa = if (options.hot) std.heap.c_allocator else std.heap.smp_allocator;
 const zero_stamp: c.XtkChangeStamp = .{ .source = 0, .revision = 0 };
 
 pub const ScrollPos = struct {
@@ -250,21 +252,38 @@ pub fn run(comptime A: type, window: Window, model: A) u8 {
     return Runtime(A).run(window, model);
 }
 
+pub fn app(comptime A: type, comptime window: Window, comptime initial: A) type {
+    return struct {
+        pub const Model = A;
+        pub const Hot = hot.Module(A, initial, Runtime(A));
+
+        pub fn run() u8 {
+            return Runtime(A).run(window, initial);
+        }
+
+        pub fn runHot(comptime cfg: hot.Cfg) u8 {
+            return hot.run(window.title, window.width, window.height, @intCast(@backingInt(window.theme)), cfg);
+        }
+    };
+}
+
 fn Runtime(comptime A: type) type {
     const M = A.Msg;
     return struct {
-        app: A,
+        app: *A,
         queue: std.ArrayList(M) = .empty,
         flux: ?*c.FluxApp = null,
         dirty: bool = true,
         scene: c.XtkScene = undefined,
         root: c.XtkCtrl = 0,
         tree: ?*Node = null,
+        resub: bool = false,
 
         const Self = @This();
+        pub const tree_types = .{ Node, Sub, Prop(), Hook(A), Value };
         const Window_ = struct { first: i32, last: i32, lanes: i32 };
 
-        const Node = struct {
+        pub const Node = struct {
             rt: *Self,
             ctrl: c.XtkCtrl = 0,
             local: ?c.XtkLocalId = null,
@@ -469,6 +488,12 @@ fn Runtime(comptime A: type) type {
             }
 
             fn diffSubs(r: *Recon, node: *Node, d: *const ElData(A)) void {
+                if (r.rt.resub) {
+                    for (node.subs.items) |s| if (!s.pending) {
+                        _ = c.xtk_txn_off(r.txn, s.id);
+                    };
+                    node.subs.clearRetainingCapacity();
+                }
                 var i: usize = 0;
                 while (i < node.subs.items.len) {
                     const s = node.subs.items[i];
@@ -564,18 +589,23 @@ fn Runtime(comptime A: type) type {
             for (node.kids.items) |k| resolve(k, result);
         }
 
-        fn frame(self: *Self) void {
+        fn drain(self: *Self) bool {
             var drained = false;
             while (self.queue.items.len > 0) {
                 const msg = self.queue.orderedRemove(0);
                 self.app.update(msg);
                 drained = true;
             }
+            return drained;
+        }
+
+        fn frame(self: *Self) void {
+            const drained = self.drain();
             if (!drained and !self.dirty and self.tree != null) return;
             self.dirty = false;
             var arena_state = std.heap.ArenaAllocator.init(gpa);
             defer arena_state.deinit();
-            var ui: Ui(A) = .{ .model = &self.app, .arena = arena_state.allocator() };
+            var ui: Ui(A) = .{ .model = self.app, .arena = arena_state.allocator() };
             const top = toEl(A, self.app.view(&ui));
             var txn = std.mem.zeroes(c.XtkTxn);
             if (!c.xtk_txn_begin(&self.scene, &txn)) @panic("begin failed");
@@ -591,6 +621,7 @@ fn Runtime(comptime A: type) type {
             resolve(next.items[0], result);
             c.xtk_batchresult_destroy(result);
             self.tree = next.items[0];
+            self.resub = false;
             for (recon.graveyard.items) |n| n.destroy();
             recon.graveyard.deinit(gpa);
         }
@@ -615,7 +646,9 @@ fn Runtime(comptime A: type) type {
                 return 1;
             };
             const self = gpa.create(Self) catch return 1;
-            self.* = .{ .app = model, .flux = flux, .scene = c.xtk_scene_fromhost(host) };
+            const store = gpa.create(A) catch return 1;
+            store.* = model;
+            self.* = .{ .app = store, .flux = flux, .scene = c.xtk_scene_fromhost(host) };
             self.root = c.xtk_scene_root(&self.scene);
             c.flux_app_onframe(flux, frameCb, self);
             c.flux_app_redraw(flux);
@@ -626,8 +659,56 @@ fn Runtime(comptime A: type) type {
             c.flux_app_destroy(flux);
             if (self.tree) |t| t.destroy();
             self.queue.deinit(gpa);
+            gpa.destroy(store);
             gpa.destroy(self);
             return @intCast(code & 0xff);
+        }
+
+        fn rebind(node: *Node, self: *Self) void {
+            node.rt = self;
+            for (node.kids.items) |k| rebind(k, self);
+        }
+
+        fn dropTree(self: *Self, tree: *Node) void {
+            var txn = std.mem.zeroes(c.XtkTxn);
+            if (!c.xtk_txn_begin(&self.scene, &txn)) return;
+            if (!c.xtk_txn_drop(&txn, existing(tree.ctrl))) return c.xtk_txn_abort(&txn);
+            const result = c.xtk_txn_commit(&txn, null) orelse return c.xtk_txn_abort(&txn);
+            c.xtk_batchresult_destroy(result);
+        }
+
+        pub fn hotAttach(state: *hot.HostState) callconv(.c) void {
+            const self = gpa.create(Self) catch @panic("out of memory");
+            self.* = .{ .app = @ptrCast(@alignCast(state.model)), .flux = state.flux, .scene = c.xtk_scene_fromhost(state.host) };
+            self.root = c.xtk_scene_root(&self.scene);
+            if (state.tree) |t| {
+                const tree: *Node = @ptrCast(@alignCast(t));
+                rebind(tree, self);
+                self.tree = tree;
+                self.resub = true;
+            }
+            state.tree = null;
+            state.rt = self;
+            self.wake();
+        }
+
+        pub fn hotDetach(state: *hot.HostState, keep: bool) callconv(.c) void {
+            const self: *Self = @ptrCast(@alignCast(state.rt.?));
+            _ = self.drain();
+            if (self.tree) |t| {
+                if (keep) state.tree = t else {
+                    self.dropTree(t);
+                    t.destroy();
+                }
+            }
+            self.queue.deinit(gpa);
+            gpa.destroy(self);
+            state.rt = null;
+        }
+
+        pub fn hotFrame(state: *hot.HostState) callconv(.c) void {
+            const self: *Self = @ptrCast(@alignCast(state.rt.?));
+            self.frame();
         }
     };
 }

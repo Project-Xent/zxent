@@ -9,5 +9,5 @@
             .hash = "translate_c-2.0.2-Q_BUWvBNBwDnyehSiuAJmdFcMYHYGA-Jc3KiYdrV2Dqx",
         },
     },
-    .paths = .{ "build.zig", "build.zig.zon", "src", "xent.h", "LICENSE" },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "xent.h", "xent_hot.h", "LICENSE" },
 }

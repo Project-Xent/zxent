@@ -31,6 +31,8 @@ const Rows = struct {
     }
 };
 
+pub const app = zx.app(Rows, .{ .title = "zxent virtual list" }, .{});
+
 pub fn main() u8 {
-    return zx.run(Rows, .{ .title = "zxent virtual list" }, .{});
+    return app.run();
 }

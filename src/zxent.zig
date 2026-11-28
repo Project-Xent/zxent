@@ -10,6 +10,8 @@ pub const Theme = rt.Theme;
 pub const Window = rt.Window;
 pub const Channel = rt.Channel;
 pub const run = rt.run;
+pub const app = rt.app;
+pub const hot = @import("hot.zig");
 
 pub const Direction = enum(c_int) {
     inherit = c.XENT_DIRECTION_INHERIT,

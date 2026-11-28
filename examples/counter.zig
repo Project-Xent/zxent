@@ -25,6 +25,8 @@ const Counter = struct {
     }
 };
 
+pub const app = zx.app(Counter, .{ .title = "zxent counter" }, .{});
+
 pub fn main() u8 {
-    return zx.run(Counter, .{ .title = "zxent counter" }, .{});
+    return app.run();
 }
