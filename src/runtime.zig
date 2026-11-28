@@ -631,3 +631,40 @@ fn Runtime(comptime A: type) type {
         }
     };
 }
+
+pub const Channel = struct {
+    raw: *c.XtkChannel,
+
+    pub fn init(scene: c.XtkScene) ?Channel {
+        const raw = c.xtk_channel_create(scene) orelse return null;
+        return .{ .raw = raw };
+    }
+
+    pub fn fromHost(host: *c.XtkHost) ?Channel {
+        return init(c.xtk_scene_fromhost(host));
+    }
+
+    pub fn deinit(self: *Channel) void {
+        c.xtk_channel_destroy(self.raw);
+    }
+
+    pub fn pending(self: Channel) u32 {
+        return c.xtk_channel_pending(self.raw);
+    }
+
+    pub fn clear(self: *Channel) void {
+        c.xtk_channel_clear(self.raw);
+    }
+
+    pub fn set(self: *Channel, target: c.XtkCtrl, prop: u32, val: Value) bool {
+        return c.xtk_channel_set(self.raw, target, prop, val.toC(), zero_stamp);
+    }
+
+    pub fn setStr(self: *Channel, target: c.XtkCtrl, prop: u32, text: []const u8) bool {
+        return c.xtk_channel_set_string(self.raw, target, prop, text.ptr, @intCast(text.len), zero_stamp);
+    }
+
+    pub fn commit(self: *Channel, diag: ?*c.XtkBatchDiag) bool {
+        return c.xtk_channel_commit(self.raw, diag);
+    }
+};

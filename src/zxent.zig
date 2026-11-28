@@ -8,6 +8,7 @@ pub const ScrollPos = rt.ScrollPos;
 pub const Value = rt.Value;
 pub const Theme = rt.Theme;
 pub const Window = rt.Window;
+pub const Channel = rt.Channel;
 pub const run = rt.run;
 
 pub const Direction = enum(c_int) {
@@ -74,6 +75,12 @@ pub const Clock = enum(c_int) {
     system = c.XTK_CLOCK_SYSTEM,
     h12 = c.XTK_CLOCK_12H,
     h24 = c.XTK_CLOCK_24H,
+};
+
+pub const ConnectedKind = enum(c_int) {
+    gravity = c.XTK_CONNECTED_GRAVITY,
+    direct = c.XTK_CONNECTED_DIRECT,
+    basic = c.XTK_CONNECTED_BASIC,
 };
 
 pub const DialogButton = enum(c_int) {
@@ -196,6 +203,15 @@ pub const NavSlot = enum(c_int) {
     content_overlay = c.XTK_NAV_SLOT_CONTENT_OVERLAY,
 };
 
+pub const NavTransitionKind = enum(c_int) {
+    entrance = c.XTK_NAV_TRANSITION_ENTRANCE,
+    slide_right = c.XTK_NAV_TRANSITION_SLIDE_RIGHT,
+    slide_left = c.XTK_NAV_TRANSITION_SLIDE_LEFT,
+    slide_bottom = c.XTK_NAV_TRANSITION_SLIDE_BOTTOM,
+    drill_in = c.XTK_NAV_TRANSITION_DRILL_IN,
+    suppress = c.XTK_NAV_TRANSITION_SUPPRESS,
+};
+
 pub const OverflowButton = enum(c_int) {
     auto = c.XTK_OVERFLOW_BUTTON_AUTO,
     visible = c.XTK_OVERFLOW_BUTTON_VISIBLE,
@@ -311,6 +327,15 @@ pub const TextTrim = enum(c_int) {
     word = c.XTK_TRIM_WORD,
     word_ellipsis = c.XTK_TRIM_WORD_ELLIPSIS,
     path_ellipsis = c.XTK_TRIM_PATH_ELLIPSIS,
+};
+
+pub const ThemeTransitionKind = enum(c_int) {
+    none = c.XTK_THEME_TRANSITION_NONE,
+    entrance = c.XTK_THEME_TRANSITION_ENTRANCE,
+    add_delete = c.XTK_THEME_TRANSITION_ADD_DELETE,
+    content = c.XTK_THEME_TRANSITION_CONTENT,
+    reorder = c.XTK_THEME_TRANSITION_REORDER,
+    popup = c.XTK_THEME_TRANSITION_POPUP,
 };
 
 pub const TickPlacement = enum(c_int) {
@@ -758,6 +783,10 @@ pub fn Text(comptime A: type) type {
         }
         pub fn selectable(b: Self, v: bool) Self {
             b.el.prop(c.XTK_PROP_SELECTABLE, .{ .bool = v });
+            return b;
+        }
+        pub fn fontfamily(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_FONT_FAMILY, .{ .str = v });
             return b;
         }
     };
@@ -15699,4 +15728,242 @@ pub fn Navslot(comptime A: type) type {
 
 pub fn navslot(ui: anytype) Navslot(@TypeOf(ui.*).App) {
     return .{ .el = ui.el(c.XTK_CTRL_NAVSLOT, &c.flux_ctrl_navslot) };
+}
+
+pub fn Frame(comptime A: type) type {
+    return struct {
+        el: rt.El(A),
+        const Self = @This();
+        pub fn key(b: Self, k: u64) Self {
+            b.el.key(k);
+            return b;
+        }
+        pub fn child(b: Self, kid: anytype) Self {
+            b.el.child(rt.toEl(A, kid));
+            return b;
+        }
+        pub fn w(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_WIDTH, .{ .f32 = v });
+            return b;
+        }
+        pub fn h(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_HEIGHT, .{ .f32 = v });
+            return b;
+        }
+        pub fn grow(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_GROW, .{ .f32 = v });
+            return b;
+        }
+        pub fn shrink(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_SHRINK, .{ .f32 = v });
+            return b;
+        }
+        pub fn self(b: Self, v: FlexAlign) Self {
+            b.el.prop(c.XTK_PROP_ALIGN_SELF, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn transition(b: Self, v: NavTransitionKind) Self {
+            b.el.prop(c.XTK_PROP_FRAME_TRANSITION, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn is_back(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_FRAME_BACK, .{ .bool = v });
+            return b;
+        }
+        pub fn page_key(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_FRAME_PAGE_KEY, .{ .i32 = v });
+            return b;
+        }
+    };
+}
+
+pub fn frame(ui: anytype) Frame(@TypeOf(ui.*).App) {
+    return .{ .el = ui.el(c.XTK_CTRL_FRAME, &c.flux_ctrl_frame) };
+}
+
+pub fn Fonticon(comptime A: type) type {
+    return struct {
+        el: rt.El(A),
+        const Self = @This();
+        pub fn key(b: Self, k: u64) Self {
+            b.el.key(k);
+            return b;
+        }
+        pub fn child(b: Self, kid: anytype) Self {
+            b.el.child(rt.toEl(A, kid));
+            return b;
+        }
+        pub fn w(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_WIDTH, .{ .f32 = v });
+            return b;
+        }
+        pub fn h(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_HEIGHT, .{ .f32 = v });
+            return b;
+        }
+        pub fn grow(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_GROW, .{ .f32 = v });
+            return b;
+        }
+        pub fn self(b: Self, v: FlexAlign) Self {
+            b.el.prop(c.XTK_PROP_ALIGN_SELF, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn ml(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_MARGIN_LEFT, .{ .f32 = v });
+            return b;
+        }
+        pub fn mt(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_MARGIN_TOP, .{ .f32 = v });
+            return b;
+        }
+        pub fn mr(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_MARGIN_RIGHT, .{ .f32 = v });
+            return b;
+        }
+        pub fn mb(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_MARGIN_BOTTOM, .{ .f32 = v });
+            return b;
+        }
+        pub fn tip(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_TOOLTIP, .{ .str = v });
+            return b;
+        }
+        pub fn aname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn aid(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ID, .{ .str = v });
+            return b;
+        }
+        pub fn ahelp(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HELP, .{ .str = v });
+            return b;
+        }
+        pub fn adesc(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIPTION, .{ .str = v });
+            return b;
+        }
+        pub fn astatus(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_STATUS, .{ .str = v });
+            return b;
+        }
+        pub fn aitem(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ITEM_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn actype(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROL_TYPE, .{ .str = v });
+            return b;
+        }
+        pub fn aaccel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCELERATOR, .{ .str = v });
+            return b;
+        }
+        pub fn akey(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_ACCESS_KEY, .{ .str = v });
+            return b;
+        }
+        pub fn alandmark(b: Self, v: Landmark) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn alandname(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LANDMARK_NAME, .{ .str = v });
+            return b;
+        }
+        pub fn alive(b: Self, v: LiveSetting) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LIVE, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aheading(b: Self, v: HeadingLevel) Self {
+            b.el.prop(c.XTK_PROP_A11Y_HEADING, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn aview(b: Self, v: AccessView) Self {
+            b.el.prop(c.XTK_PROP_A11Y_VIEW, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn arequired(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_REQUIRED, .{ .bool = v });
+            return b;
+        }
+        pub fn avalid(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DATA_VALID, .{ .bool = v });
+            return b;
+        }
+        pub fn aperipheral(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_PERIPHERAL, .{ .bool = v });
+            return b;
+        }
+        pub fn adialog(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DIALOG, .{ .bool = v });
+            return b;
+        }
+        pub fn apos(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_POSITION, .{ .i32 = v });
+            return b;
+        }
+        pub fn asize(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_SIZE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alevel(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LEVEL, .{ .i32 = v });
+            return b;
+        }
+        pub fn aculture(b: Self, v: i32) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CULTURE, .{ .i32 = v });
+            return b;
+        }
+        pub fn alabel(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_LABELED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn adescribed(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_DESCRIBED_BY, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsto(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_TO, .{ .str = v });
+            return b;
+        }
+        pub fn aflowsfrom(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_FLOWS_FROM, .{ .str = v });
+            return b;
+        }
+        pub fn acontrols(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_A11Y_CONTROLLED, .{ .str = v });
+            return b;
+        }
+        pub fn glyph(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_ICON, .{ .str = v });
+            return b;
+        }
+        pub fn fontfamily(b: Self, v: []const u8) Self {
+            b.el.prop(c.XTK_PROP_FONT_FAMILY, .{ .str = v });
+            return b;
+        }
+        pub fn fontsize(b: Self, v: f32) Self {
+            b.el.prop(c.XTK_PROP_FONT_SIZE, .{ .f32 = v });
+            return b;
+        }
+        pub fn fontweight(b: Self, v: FontWeight) Self {
+            b.el.prop(c.XTK_PROP_FONT_WEIGHT, .{ .enumeration = @intCast(@backingInt(v)) });
+            return b;
+        }
+        pub fn fg(b: Self, v: u32) Self {
+            b.el.prop(c.XTK_PROP_FOREGROUND, .{ .color = v });
+            return b;
+        }
+        pub fn mirrorrtl(b: Self, v: bool) Self {
+            b.el.prop(c.XTK_PROP_MIRROR_RTL, .{ .bool = v });
+            return b;
+        }
+    };
+}
+
+pub fn fonticon(ui: anytype) Fonticon(@TypeOf(ui.*).App) {
+    return .{ .el = ui.el(c.XTK_CTRL_FONTICON, &c.flux_ctrl_fonticon) };
 }
