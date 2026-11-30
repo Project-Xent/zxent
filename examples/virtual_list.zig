@@ -5,29 +5,33 @@ const Rows = struct {
 
     pub const Msg = union(enum) { select: i32 };
 
-    fn select(i: i32) Msg {
-        return .{ .select = i };
-    }
-
     pub fn update(self: *Rows, msg: Msg) void {
         switch (msg) {
             .select => |i| self.selected = i,
         }
     }
 
-    fn row(ui: *zx.Ui(Rows), i: usize) zx.El(Rows) {
-        return zx.container(ui).dir(.row).gap(12).items(.center)
-            .child(zx.text(ui).text(ui.fmt("{d}", .{i})).w(72).fontsize(12))
-            .child(zx.text(ui).text(ui.fmt("Item number {d}", .{i})).fontsize(14)).el;
+    fn row(ui: anytype, i: usize) zx.El {
+        return zx.row(ui, .{ .gap = 12, .items = .center }, .{
+            zx.text(ui, ui.fmt("{d}", .{i}), .{ .w = 72, .fontsize = 12 }),
+            zx.text(ui, ui.fmt("Item number {d}", .{i}), .{ .fontsize = 14 }),
+        });
     }
 
-    pub fn view(self: *const Rows, ui: *zx.Ui(Rows)) zx.El(Rows) {
+    pub fn view(self: *const Rows, ui: *zx.Ui(Rows)) zx.El {
         const status = if (self.selected >= 0) ui.fmt("Selected row: {d}", .{self.selected}) else "Nothing selected yet.";
-        return zx.container(ui).dir(.column).grow(1).gap(12).pl(32).pt(32).pr(32).pb(32)
-            .child(zx.text(ui).text("100,000 rows").fontsize(28).fontweight(.semi_bold))
-            .child(zx.text(ui).text(status))
-            .child(zx.list(ui).grow(1).itemh(40).mode(.single).sel(self.selected).onSelect(select).items(100_000, row))
-            .el;
+        return zx.column(ui, .{ .grow = 1, .gap = 12, .p = 32 }, .{
+            zx.text(ui, "100,000 rows", .{ .fontsize = 28, .fontweight = .semi_bold }),
+            zx.text(ui, status, .{}),
+            zx.list(ui, .{
+                .grow = 1,
+                .itemh = 40,
+                .mode = .single,
+                .sel = self.selected,
+                .on_select = .select,
+                .items = .{ 100_000, row },
+            }, .{}),
+        });
     }
 };
 

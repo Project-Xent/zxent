@@ -13,15 +13,16 @@ const Counter = struct {
         }
     }
 
-    pub fn view(self: *const Counter, ui: *zx.Ui(Counter)) zx.El(Counter) {
-        const buttons = zx.container(ui).dir(.row).gap(8).items(.center)
-            .child(zx.button(ui).text("−").w(48).onInvoke(.dec))
-            .child(zx.button(ui).text("+").w(48).style(.accent).onInvoke(.inc))
-            .child(zx.button(ui).text("Reset").style(.subtle).onInvoke(.reset));
-        return zx.container(ui).dir(.column).grow(1).gap(16).pl(32).pt(32).pr(32).pb(32).items(.start)
-            .child(zx.text(ui).text("Counter").fontsize(28).fontweight(.semi_bold))
-            .child(zx.text(ui).text(ui.fmt("Value: {d}", .{self.n})).fontsize(20))
-            .child(buttons).el;
+    pub fn view(self: *const Counter, ui: *zx.Ui(Counter)) zx.El {
+        return zx.column(ui, .{ .grow = 1, .gap = 16, .p = 32, .items = .start }, .{
+            zx.text(ui, "Counter", .{ .fontsize = 28, .fontweight = .semi_bold }),
+            zx.text(ui, ui.fmt("Value: {d}", .{self.n}), .{ .fontsize = 20 }),
+            zx.row(ui, .{ .gap = 8, .items = .center }, .{
+                zx.button(ui, "−", .{ .w = 48, .on_invoke = .dec }),
+                zx.button(ui, "+", .{ .w = 48, .style = .accent, .on_invoke = .inc }),
+                zx.button(ui, "Reset", .{ .style = .subtle, .on_invoke = .reset }),
+            }),
+        });
     }
 };
 

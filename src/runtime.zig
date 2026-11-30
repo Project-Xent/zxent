@@ -25,6 +25,7 @@ pub const Value = union(enum) {
     enumeration: u32,
     color: u32,
     str: []const u8,
+    bytes: []const u8,
     resource: u64,
 
     fn same(a: Value, b: Value) bool {
@@ -36,6 +37,7 @@ pub const Value = union(enum) {
             .enumeration => |v| b == .enumeration and b.enumeration == v,
             .color => |v| b == .color and b.color == v,
             .str => |v| b == .str and std.mem.eql(u8, b.str, v),
+            .bytes => |v| b == .bytes and std.mem.eql(u8, b.bytes, v),
             .resource => |v| b == .resource and b.resource == v,
         };
     }
@@ -49,6 +51,7 @@ pub const Value = union(enum) {
             .enumeration => .{ .enumeration = 0 },
             .color => .{ .color = 0 },
             .str => .{ .str = "" },
+            .bytes => .{ .bytes = "" },
             .resource => .{ .resource = 0 },
         };
     }
@@ -89,6 +92,11 @@ pub const Value = union(enum) {
                 v.u.string.data = @constCast(x.ptr);
                 v.u.string.len = @intCast(x.len);
             },
+            .bytes => |x| {
+                v.kind = c.XTK_VALUE_BYTES;
+                v.u.bytes.data = @constCast(x.ptr);
+                v.u.bytes.len = @intCast(x.len);
+            },
         }
         return v;
     }
@@ -96,12 +104,13 @@ pub const Value = union(enum) {
     fn dupe(self: Value) !Value {
         return switch (self) {
             .str => |s| .{ .str = try gpa.dupe(u8, s) },
+            .bytes => |s| .{ .bytes = try gpa.dupe(u8, s) },
             else => self,
         };
     }
 
     fn free(self: Value) void {
-        if (self == .str) gpa.free(self.str);
+        if (self == .str) gpa.free(self.str) else if (self == .bytes) gpa.free(self.bytes);
     }
 };
 
@@ -119,12 +128,12 @@ pub fn Handler(comptime M: type) type {
         range: *const fn (f32, f32) M,
         scroll: *const fn (ScrollPos) M,
 
-        fn text(data: [*c]const u8, len: u32) []const u8 {
+        fn text(a: std.mem.Allocator, data: [*c]const u8, len: u32) []const u8 {
             if (data == null or len == 0) return "";
-            return data[0..len];
+            return a.dupe(u8, data[0..len]) catch "";
         }
 
-        fn make(self: @This(), p: *const c.XtkEventPayload) M {
+        fn make(self: @This(), p: *const c.XtkEventPayload, a: std.mem.Allocator) M {
             const u = &p.u;
             return switch (self) {
                 .value => |m| m,
@@ -132,8 +141,8 @@ pub fn Handler(comptime M: type) type {
                 .i32 => |f| f(u.i32),
                 .f32 => |f| f(u.f32),
                 .f64 => |f| f(u.f64),
-                .str => |f| f(text(u.string.data, u.string.len)),
-                .query => |f| f(text(u.query.text, u.query.len), u.query.index),
+                .str => |f| f(text(a, u.string.data, u.string.len)),
+                .query => |f| f(text(a, u.query.text, u.query.len), u.query.index),
                 .rating => |f| f(u.rating.value, u.rating.count),
                 .index_bool => |f| f(u.index_bool.index, u.index_bool.value),
                 .range => |f| f(u.range.start, u.range.end),
@@ -143,12 +152,239 @@ pub fn Handler(comptime M: type) type {
     };
 }
 
-pub fn ItemFn(comptime A: type) type {
-    return *const fn (ui: *Ui(A), index: usize) El(A);
-}
+pub const El = struct { id: usize };
+
+pub const Tab = struct { icon: ?[]const u8 = null, label: []const u8 };
+pub const SelectorItem = struct { icon: ?[]const u8 = null, text: []const u8, disabled: bool = false };
+pub const TreeNode = struct { text: []const u8, icon: ?[]const u8 = null, expanded: bool = false, disabled: bool = false, checked: bool = false, children: []const TreeNode = &.{} };
+const NavEntry = struct { kind: u32, icon: ?[]const u8 = null, label: ?[]const u8 = null };
+const NavModel = struct { items: []const NavEntry = &.{}, titlebar: u8 = 0, title: ?[]const u8 = null };
+
+const Model = union(enum) {
+    strings: []const []const u8,
+    tabs: []const Tab,
+    selector: []const SelectorItem,
+    nav: NavModel,
+    tree: []const TreeNode,
+
+    fn optEql(a: ?[]const u8, b: ?[]const u8) bool {
+        if (a == null or b == null) return a == null and b == null;
+        return std.mem.eql(u8, a.?, b.?);
+    }
+
+    fn eqlTabs(a: []const Tab, b: []const Tab) bool {
+        if (a.len != b.len) return false;
+        for (a, b) |x, y| if (!optEql(x.icon, y.icon) or !std.mem.eql(u8, x.label, y.label)) return false;
+        return true;
+    }
+
+    fn eqlSelector(a: []const SelectorItem, b: []const SelectorItem) bool {
+        if (a.len != b.len) return false;
+        for (a, b) |x, y| if (!optEql(x.icon, y.icon) or !std.mem.eql(u8, x.text, y.text) or x.disabled != y.disabled) return false;
+        return true;
+    }
+
+    fn eqlNav(a: []const NavEntry, b: []const NavEntry) bool {
+        if (a.len != b.len) return false;
+        for (a, b) |x, y| if (x.kind != y.kind or !optEql(x.icon, y.icon) or !optEql(x.label, y.label)) return false;
+        return true;
+    }
+
+    fn eqlTree(a: []const TreeNode, b: []const TreeNode) bool {
+        if (a.len != b.len) return false;
+        for (a, b) |x, y| {
+            if (!std.mem.eql(u8, x.text, y.text) or !optEql(x.icon, y.icon)) return false;
+            if (x.expanded != y.expanded or x.disabled != y.disabled or x.checked != y.checked) return false;
+            if (!eqlTree(x.children, y.children)) return false;
+        }
+        return true;
+    }
+
+    fn eqlStrings(a: []const []const u8, b: []const []const u8) bool {
+        if (a.len != b.len) return false;
+        for (a, b) |x, y| if (!std.mem.eql(u8, x, y)) return false;
+        return true;
+    }
+
+    fn eql(a: Model, b: Model) bool {
+        if (std.meta.activeTag(a) != std.meta.activeTag(b)) return false;
+        return switch (a) {
+            .strings => |x| eqlStrings(x, b.strings),
+            .tabs => |x| eqlTabs(x, b.tabs),
+            .selector => |x| eqlSelector(x, b.selector),
+            .nav => |x| x.titlebar == b.nav.titlebar and optEql(x.title, b.nav.title) and eqlNav(x.items, b.nav.items),
+            .tree => |x| eqlTree(x, b.tree),
+        };
+    }
+
+    fn empty(self: Model) Model {
+        return switch (self) {
+            .strings => .{ .strings = &.{} },
+            .tabs => .{ .tabs = &.{} },
+            .selector => .{ .selector = &.{} },
+            .nav => .{ .nav = .{} },
+            .tree => .{ .tree = &.{} },
+        };
+    }
+
+    fn dupeOpt(a: std.mem.Allocator, s: ?[]const u8) ?[]const u8 {
+        return if (s) |v| a.dupe(u8, v) catch @panic("out of memory") else null;
+    }
+
+    fn dupeTree(a: std.mem.Allocator, xs: []const TreeNode) []const TreeNode {
+        const out = a.alloc(TreeNode, xs.len) catch @panic("out of memory");
+        for (xs, out) |x, *o| o.* = .{
+            .text = a.dupe(u8, x.text) catch @panic("out of memory"),
+            .icon = dupeOpt(a, x.icon),
+            .expanded = x.expanded,
+            .disabled = x.disabled,
+            .checked = x.checked,
+            .children = dupeTree(a, x.children),
+        };
+        return out;
+    }
+
+    fn dupe(self: Model, a: std.mem.Allocator) Model {
+        switch (self) {
+            .strings => |xs| {
+                const out = a.alloc([]const u8, xs.len) catch @panic("out of memory");
+                for (xs, out) |x, *o| o.* = a.dupe(u8, x) catch @panic("out of memory");
+                return .{ .strings = out };
+            },
+            .tabs => |xs| {
+                const out = a.alloc(Tab, xs.len) catch @panic("out of memory");
+                for (xs, out) |x, *o| o.* = .{ .icon = dupeOpt(a, x.icon), .label = a.dupe(u8, x.label) catch @panic("out of memory") };
+                return .{ .tabs = out };
+            },
+            .selector => |xs| {
+                const out = a.alloc(SelectorItem, xs.len) catch @panic("out of memory");
+                for (xs, out) |x, *o| o.* = .{ .icon = dupeOpt(a, x.icon), .text = a.dupe(u8, x.text) catch @panic("out of memory"), .disabled = x.disabled };
+                return .{ .selector = out };
+            },
+            .nav => |n| {
+                const out = a.alloc(NavEntry, n.items.len) catch @panic("out of memory");
+                for (n.items, out) |x, *o| o.* = .{ .kind = x.kind, .icon = dupeOpt(a, x.icon), .label = dupeOpt(a, x.label) };
+                return .{ .nav = .{ .items = out, .titlebar = n.titlebar, .title = dupeOpt(a, n.title) } };
+            },
+            .tree => |xs| return .{ .tree = dupeTree(a, xs) },
+        }
+    }
+
+    fn freeOpt(a: std.mem.Allocator, s: ?[]const u8) void {
+        if (s) |v| a.free(v);
+    }
+
+    fn freeTree(a: std.mem.Allocator, xs: []const TreeNode) void {
+        for (xs) |x| {
+            a.free(x.text);
+            freeOpt(a, x.icon);
+            freeTree(a, x.children);
+        }
+        a.free(xs);
+    }
+
+    fn free(self: Model, a: std.mem.Allocator) void {
+        switch (self) {
+            .strings => |xs| {
+                for (xs) |x| a.free(x);
+                a.free(xs);
+            },
+            .tabs => |xs| {
+                for (xs) |x| {
+                    freeOpt(a, x.icon);
+                    a.free(x.label);
+                }
+                a.free(xs);
+            },
+            .selector => |xs| {
+                for (xs) |x| {
+                    freeOpt(a, x.icon);
+                    a.free(x.text);
+                }
+                a.free(xs);
+            },
+            .nav => |n| {
+                for (n.items) |x| {
+                    freeOpt(a, x.icon);
+                    freeOpt(a, x.label);
+                }
+                a.free(n.items);
+                freeOpt(a, n.title);
+            },
+            .tree => |xs| freeTree(a, xs),
+        }
+    }
+
+    fn zstr(a: std.mem.Allocator, s: ?[]const u8) [*c]const u8 {
+        const v = s orelse return null;
+        return (a.dupeSentinel(u8, v, 0) catch @panic("out of memory")).ptr;
+    }
+
+    fn treeDescs(a: std.mem.Allocator, xs: []const TreeNode) []c.XtkTreeNodeDesc {
+        const arr = a.alloc(c.XtkTreeNodeDesc, xs.len) catch @panic("out of memory");
+        for (xs, arr) |x, *o| {
+            const sub_kids = treeDescs(a, x.children);
+            o.* = .{ .text = zstr(a, x.text), .icon = zstr(a, x.icon), .expanded = x.expanded, .disabled = x.disabled, .checked = x.checked, .children = sub_kids.ptr, .child_count = @intCast(sub_kids.len) };
+        }
+        return arr;
+    }
+
+    fn apply(self: Model, a: std.mem.Allocator, txn: *c.XtkTxn, target: c.XtkNodeRef) bool {
+        switch (self) {
+            .strings => |xs| {
+                const arr = a.alloc([*c]const u8, xs.len) catch @panic("out of memory");
+                for (xs, arr) |x, *o| o.* = zstr(a, x);
+                return c.xtk_txn_setitems(txn, target, arr.ptr, @intCast(arr.len));
+            },
+            .tabs => |xs| {
+                const arr = a.alloc(c.XtkTabDesc, xs.len) catch @panic("out of memory");
+                for (xs, arr) |x, *o| o.* = .{ .icon = zstr(a, x.icon), .label = zstr(a, x.label) };
+                return c.xtk_txn_settabs(txn, target, arr.ptr, @intCast(arr.len));
+            },
+            .selector => |xs| {
+                const arr = a.alloc(c.XtkSelectorItem, xs.len) catch @panic("out of memory");
+                for (xs, arr) |x, *o| o.* = .{ .text = zstr(a, x.text), .icon = zstr(a, x.icon), .disabled = x.disabled };
+                return c.xtk_txn_setselitems(txn, target, arr.ptr, @intCast(arr.len));
+            },
+            .nav => |n| {
+                const arr = a.alloc(c.XtkNavItemDesc, n.items.len) catch @panic("out of memory");
+                for (n.items, arr) |x, *o| o.* = .{ .kind = @intCast(x.kind), .icon = zstr(a, x.icon), .label = zstr(a, x.label) };
+                var desc = std.mem.zeroes(c.XtkNavDesc);
+                desc.items = arr.ptr;
+                desc.nitem = @intCast(arr.len);
+                desc.window_title_bar = n.titlebar;
+                desc.app_title = zstr(a, n.title);
+                return c.xtk_txn_setnav(txn, target, &desc);
+            },
+            .tree => |xs| {
+                const roots = treeDescs(a, xs);
+                var desc = std.mem.zeroes(c.XtkTreeDesc);
+                desc.roots = roots.ptr;
+                desc.nroot = @intCast(roots.len);
+                return c.xtk_txn_settree(txn, target, &desc);
+            },
+        }
+    }
+};
 
 fn Prop() type {
     return struct { id: u32, value: Value };
+}
+
+fn Hook(comptime A: type) type {
+    return struct { event: u32, handler: Handler(A.Msg) };
+}
+
+fn ItemSrc(comptime A: type) type {
+    return struct { count: usize, ctx: ?*const anyopaque = null, item: *const fn (*Ui(A), ?*const anyopaque, usize) El };
+}
+
+fn GroupSrc(comptime A: type) type {
+    return struct { counts: []const i32, header: *const fn (*Ui(A), usize) El };
+}
+
+fn MemoSrc(comptime A: type) type {
+    return struct { key: u64, rev: ?u64, ctx: *const anyopaque, build: *const fn (*Ui(A), *const anyopaque) El };
 }
 
 fn ElData(comptime A: type) type {
@@ -158,81 +394,659 @@ fn ElData(comptime A: type) type {
         props: std.ArrayList(Prop()) = .empty,
         handlers: std.ArrayList(Hook(A)) = .empty,
         kids: std.ArrayList(usize) = .empty,
-        items: ?struct { count: usize, item: ItemFn(A) } = null,
+        items: ?ItemSrc(A) = null,
+        groups: ?GroupSrc(A) = null,
+        memo: ?MemoSrc(A) = null,
+        model: ?Model = null,
+        focus: ?u64 = null,
     };
-}
-
-fn Hook(comptime A: type) type {
-    return struct { event: u32, handler: Handler(A.Msg) };
 }
 
 pub fn Ui(comptime A: type) type {
     return struct {
         pub const App = A;
+        pub const Msg = A.Msg;
         model: *const A,
         arena: std.mem.Allocator,
         els: std.ArrayList(ElData(A)) = .empty,
 
         const Self = @This();
 
-        pub fn el(self: *Self, ty: c_int, module: *const c.FluxControlModule) El(A) {
-            c.flux_controls_use(module);
-            self.els.append(self.arena, .{ .ty = @intCast(ty) }) catch @panic("out of memory");
-            return .{ .ui = self, .id = self.els.items.len - 1 };
+        pub fn root(self: *Self) *Self {
+            return self;
+        }
+
+        pub fn lift(m: Msg) A.Msg {
+            return m;
         }
 
         pub fn fmt(self: *Self, comptime f: []const u8, args: anytype) []const u8 {
             return std.fmt.allocPrint(self.arena, f, args) catch @panic("out of memory");
         }
 
+        pub fn alloc(self: *Self, comptime T: type, n: usize) []T {
+            return self.arena.alloc(T, n) catch @panic("out of memory");
+        }
+
+        pub fn el(self: *Self, ty: c_int, module: *const c.FluxControlModule) El {
+            c.flux_controls_use(module);
+            self.els.append(self.arena, .{ .ty = @intCast(ty) }) catch @panic("out of memory");
+            return .{ .id = self.els.items.len - 1 };
+        }
+
         fn data(self: *Self, id: usize) *ElData(A) {
             return &self.els.items[id];
         }
-    };
-}
 
-pub fn El(comptime A: type) type {
-    return struct {
-        ui: *Ui(A),
-        id: usize,
-
-        const Self = @This();
-
-        pub fn prop(self: Self, id: c_int, value: Value) void {
-            const d = self.ui.data(self.id);
+        fn set(self: *Self, e: El, id: c_int, value: Value) void {
+            const d = self.data(e.id);
             for (d.props.items) |*p| if (p.id == id) {
                 p.value = value;
                 return;
             };
-            d.props.append(self.ui.arena, .{ .id = @intCast(id), .value = value }) catch @panic("out of memory");
+            d.props.append(self.arena, .{ .id = @intCast(id), .value = value }) catch @panic("out of memory");
         }
 
-        pub fn on(self: Self, event: c_int, handler: Handler(A.Msg)) void {
-            const d = self.ui.data(self.id);
+        fn hook(self: *Self, e: El, event: c_int, handler: Handler(A.Msg)) void {
+            const d = self.data(e.id);
             for (d.handlers.items) |*h| if (h.event == event) {
                 h.handler = handler;
                 return;
             };
-            d.handlers.append(self.ui.arena, .{ .event = @intCast(event), .handler = handler }) catch @panic("out of memory");
+            d.handlers.append(self.arena, .{ .event = @intCast(event), .handler = handler }) catch @panic("out of memory");
         }
 
-        pub fn key(self: Self, k: u64) void {
-            self.ui.data(self.id).key = k;
-        }
-
-        pub fn child(self: Self, kid: El(A)) void {
-            self.ui.data(self.id).kids.append(self.ui.arena, kid.id) catch @panic("out of memory");
-        }
-
-        pub fn items(self: Self, count: usize, item: ItemFn(A)) void {
-            self.prop(c.XTK_PROP_ITEM_COUNT, .{ .i32 = @intCast(@min(count, std.math.maxInt(i32))) });
-            self.ui.data(self.id).items = .{ .count = count, .item = item };
+        fn kid(self: *Self, e: El, k: El) void {
+            self.data(e.id).kids.append(self.arena, k.id) catch @panic("out of memory");
         }
     };
 }
 
-pub fn toEl(comptime A: type, x: anytype) El(A) {
-    return if (@TypeOf(x) == El(A)) x else x.el;
+pub fn Scope(comptime A: type, comptime M: type, comptime liftFn: fn (M) A.Msg) type {
+    return struct {
+        pub const App = A;
+        pub const Msg = M;
+        r: *Ui(A),
+
+        pub fn root(self: @This()) *Ui(A) {
+            return self.r;
+        }
+
+        pub fn lift(m: M) A.Msg {
+            return liftFn(m);
+        }
+
+        pub fn fmt(self: @This(), comptime f: []const u8, args: anytype) []const u8 {
+            return self.r.fmt(f, args);
+        }
+
+        pub fn alloc(self: @This(), comptime T: type, n: usize) []T {
+            return self.r.alloc(T, n);
+        }
+    };
+}
+
+fn UiOf(comptime U: type) type {
+    return switch (@typeInfo(U)) {
+        .pointer => |p| p.child,
+        else => U,
+    };
+}
+
+fn MapType(comptime U: type, comptime f: anytype) type {
+    const Parent = UiOf(U);
+    const Sub = @typeInfo(@TypeOf(f)).@"fn".param_types[0].?;
+    const L = struct {
+        fn lift(m: Sub) Parent.App.Msg {
+            return Parent.lift(f(m));
+        }
+    };
+    return Scope(Parent.App, Sub, L.lift);
+}
+
+pub fn map(ui: anytype, comptime f: anytype) MapType(@TypeOf(ui), f) {
+    return .{ .r = ui.root() };
+}
+
+fn rebuild(comptime U: type, r: *Ui(UiOf(U).App)) U {
+    return if (U == *Ui(UiOf(U).App)) r else .{ .r = r };
+}
+
+pub fn keyOf(k: anytype) u64 {
+    const K = @TypeOf(k);
+    return switch (@typeInfo(K)) {
+        .int, .comptime_int => @bitCast(@as(i64, @intCast(k))),
+        .pointer => std.hash.Wyhash.hash(0, k),
+        else => blk: {
+            var h = std.hash.Wyhash.init(0);
+            std.hash.autoHash(&h, k);
+            break :blk h.final();
+        },
+    };
+}
+
+fn lazy(ui: anytype, key: u64, rev: ?u64, ctx: anytype, comptime builder: anytype) El {
+    const U = @TypeOf(ui);
+    const A = UiOf(U).App;
+    const r = ui.root();
+    const C = @TypeOf(ctx);
+    const slot = r.arena.create(C) catch @panic("out of memory");
+    slot.* = ctx;
+    const W = struct {
+        fn call(root: *Ui(A), p: *const anyopaque) El {
+            const cp: *const C = @ptrCast(@alignCast(p));
+            return builder(cp.*, rebuild(U, root));
+        }
+    };
+    const e = r.el(0, &c.flux_ctrl_container);
+    r.data(e.id).memo = .{ .key = key, .rev = rev, .ctx = slot, .build = &W.call };
+    return e;
+}
+
+pub fn memo(ui: anytype, key: anytype, rev: anytype, ctx: anytype, comptime builder: anytype) El {
+    return lazy(ui, keyOf(key), keyOf(rev), ctx, builder);
+}
+
+pub fn static(ui: anytype, key: anytype, ctx: anytype, comptime builder: anytype) El {
+    return lazy(ui, keyOf(key), 0, ctx, builder);
+}
+
+pub fn region(ui: anytype, key: anytype, ctx: anytype, comptime builder: anytype) El {
+    return lazy(ui, keyOf(key), null, ctx, builder);
+}
+
+var regions_lock: std.atomic.Mutex = .unlocked;
+
+fn lockRegions() void {
+    while (!regions_lock.tryLock()) std.atomic.spinLoopHint();
+}
+var regions: std.AutoHashMapUnmanaged(u64, u64) = .empty;
+var invalid = std.atomic.Value(bool).init(false);
+var live_app = std.atomic.Value(?*c.FluxApp).init(null);
+
+fn redrawCb(ctx: ?*anyopaque) callconv(.c) void {
+    c.flux_app_redraw(@ptrCast(@alignCast(ctx)));
+}
+
+pub const allocator = gpa;
+
+pub const Str = struct {
+    buf: std.ArrayList(u8) = .empty,
+
+    pub fn set(self: *Str, text: []const u8) void {
+        self.buf.clearRetainingCapacity();
+        self.buf.appendSlice(gpa, text) catch {};
+    }
+
+    pub fn get(self: *const Str) []const u8 {
+        return self.buf.items;
+    }
+};
+
+pub fn compose(comptime pages: type) type {
+    const names = @typeInfo(pages).@"struct".decl_names;
+    return struct {
+        pub const State = blk: {
+            var types: [names.len]type = undefined;
+            var attrs: [names.len]std.lang.Type.Struct.FieldAttributes = undefined;
+            for (names, &types, &attrs) |n, *t, *a| {
+                const T = @field(pages, n).State;
+                const init: T = .{};
+                t.* = T;
+                a.* = .{ .default_value_ptr = &init };
+            }
+            break :blk @Struct(.auto, null, names, &types, &attrs);
+        };
+
+        pub const Msg = blk: {
+            var types: [names.len]type = undefined;
+            for (names, &types) |n, *t| t.* = if (@hasDecl(@field(pages, n), "Msg")) @field(pages, n).Msg else void;
+            break :blk @Union(.auto, std.meta.DeclEnum(pages), names, &types, &@splat(.{}));
+        };
+
+        pub fn update(state: *State, msg: Msg) void {
+            switch (msg) {
+                inline else => |m, tag| {
+                    if (@hasDecl(@field(pages, @tagName(tag)), "update")) @field(pages, @tagName(tag)).update(&@field(state, @tagName(tag)), m);
+                },
+            }
+        }
+
+        pub fn has(name: []const u8) bool {
+            inline for (names) |n| if (std.mem.eql(u8, n, name)) return true;
+            return false;
+        }
+
+        pub fn view(state: *const State, ui: anytype, name: []const u8, comptime lift: anytype) ?El {
+            inline for (names) |n| if (std.mem.eql(u8, n, name)) return sub(state, ui, n, lift);
+            return null;
+        }
+
+        pub fn sub(state: *const State, ui: anytype, comptime name: []const u8, comptime lift: anytype) El {
+            const P = @field(pages, name);
+            const PM = if (@hasDecl(P, "Msg")) P.Msg else void;
+            const L = struct {
+                fn f(m: PM) @typeInfo(@TypeOf(lift)).@"fn".return_type.? {
+                    return lift(@unionInit(Msg, name, m));
+                }
+            };
+            return P.view(&@field(state, name), map(ui, L.f));
+        }
+    };
+}
+
+pub fn currentWindow() ?*c.FluxWindow {
+    const a = live_app.load(.acquire) orelse return null;
+    return c.flux_app_window(a);
+}
+
+pub fn invalidate(key: anytype) bool {
+    {
+        lockRegions();
+        defer regions_lock.unlock();
+        const e = regions.getOrPut(gpa, keyOf(key)) catch return false;
+        e.value_ptr.* = if (e.found_existing) e.value_ptr.* + 1 else 1;
+    }
+    invalid.store(true, .release);
+    const a = live_app.load(.acquire) orelse return false;
+    return c.flux_app_invoke(a, redrawCb, a);
+}
+
+fn regionRev(key: u64) u64 {
+    lockRegions();
+    defer regions_lock.unlock();
+    return regions.get(key) orelse 0;
+}
+
+pub const Kind = enum { prop, short, quad, a11y, event, virtual, groups, model, key, focus, children, menu, radio_header, radio_items };
+pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, scroll };
+pub const ModelKind = enum { strings, tabs, selector, nav_items, nav_titlebar, nav_title, tree };
+
+pub fn PropOf(comptime id: c_int, comptime T: type) type {
+    return struct {
+        pub const kind: Kind = .prop;
+        pub const pid = id;
+        pub const Type = T;
+    };
+}
+
+pub fn ShortOf(comptime ids: anytype) type {
+    return struct {
+        pub const kind: Kind = .short;
+        pub const pids = ids;
+    };
+}
+
+pub fn QuadOf(comptime ids: anytype) type {
+    return struct {
+        pub const kind: Kind = .quad;
+        pub const pids = ids;
+    };
+}
+
+pub fn A11yOf(comptime Fields: type) type {
+    return struct {
+        pub const kind: Kind = .a11y;
+        pub const fields = Fields;
+    };
+}
+
+pub fn EventOf(comptime id: c_int, comptime pay: Pay) type {
+    return struct {
+        pub const kind: Kind = .event;
+        pub const eid = id;
+        pub const payload = pay;
+    };
+}
+
+pub fn ModelOf(comptime which: ModelKind, comptime T: type) type {
+    return struct {
+        pub const kind: Kind = .model;
+        pub const model = which;
+        pub const Item = T;
+    };
+}
+
+pub const Virtual = struct {
+    pub const kind: Kind = .virtual;
+};
+pub const Groups = struct {
+    pub const kind: Kind = .groups;
+};
+pub const Key = struct {
+    pub const kind: Kind = .key;
+};
+pub const Focus = struct {
+    pub const kind: Kind = .focus;
+};
+pub const Sep = struct {};
+pub const sep: Sep = .{};
+
+pub const Menu = struct {
+    pub const kind: Kind = .menu;
+};
+pub const RadioHeader = struct {
+    pub const kind: Kind = .radio_header;
+};
+pub const RadioItems = struct {
+    pub const kind: Kind = .radio_items;
+};
+
+const MenuItemSchema = struct {
+    pub const label = PropOf(c.XTK_PROP_TEXT, []const u8);
+    pub const icon = PropOf(c.XTK_PROP_ICON, []const u8);
+    pub const enabled = PropOf(c.XTK_PROP_ENABLED, bool);
+    pub const on_invoke = EventOf(c.XTK_EVENT_INVOKE, .none);
+};
+
+pub const Children = struct {
+    pub const kind: Kind = .children;
+};
+
+fn num(comptime T: type, v: anytype) T {
+    return switch (@typeInfo(@TypeOf(v))) {
+        .int, .comptime_int => @floatFromInt(v),
+        else => @floatCast(v),
+    };
+}
+
+fn toValue(comptime T: type, v: anytype) Value {
+    return switch (T) {
+        f32 => .{ .f32 = num(f32, v) },
+        f64 => .{ .f64 = num(f64, v) },
+        i32 => .{ .i32 = @intCast(v) },
+        bool => .{ .bool = v },
+        []const u8 => .{ .str = v },
+        u32 => .{ .color = @intCast(v) },
+        u64 => .{ .resource = @intCast(v) },
+        else => .{ .enumeration = @intCast(@backingInt(@as(T, v))) },
+    };
+}
+
+const EnumLiteral = @TypeOf(.x);
+
+fn isStatic(comptime V: type) bool {
+    return V == EnumLiteral or @typeInfo(V) == .@"fn";
+}
+
+fn staticHandler(comptime U: type, comptime pay: Pay, comptime value: anytype) Handler(UiOf(U).App.Msg) {
+    const L = UiOf(U);
+    const tag = @TypeOf(value) == EnumLiteral;
+    if (pay == .none) {
+        if (!tag) @compileError("events without a payload take a message, not a function");
+        return .{ .value = L.lift(@as(L.Msg, value)) };
+    }
+    return switch (pay) {
+        .none => unreachable,
+        .bool => .{ .bool = &One(L, bool, value, tag).call },
+        .i32 => .{ .i32 = &One(L, i32, value, tag).call },
+        .f32 => .{ .f32 = &One(L, f32, value, tag).call },
+        .f64 => .{ .f64 = &One(L, f64, value, tag).call },
+        .str => .{ .str = &One(L, []const u8, value, tag).call },
+        .scroll => .{ .scroll = &One(L, ScrollPos, value, tag).call },
+        .query => .{ .query = &Two(L, []const u8, i32, value, tag).call },
+        .rating => .{ .rating = &Two(L, f64, i32, value, tag).call },
+        .index_bool => .{ .index_bool = &Two(L, i32, bool, value, tag).call },
+        .range => .{ .range = &Two(L, f32, f32, value, tag).call },
+    };
+}
+
+fn checkPayload(comptime L: type, comptime value: anytype, comptime T: type) void {
+    const V = @FieldType(L.Msg, @tagName(value));
+    if (V != T) @compileError("message ." ++ @tagName(value) ++ " carries " ++ @typeName(V) ++ " but the event delivers " ++ @typeName(T) ++ "; to ignore the payload send a fixed message with @as(Msg, ." ++ @tagName(value) ++ ")");
+}
+
+fn One(comptime L: type, comptime T: type, comptime value: anytype, comptime tag: bool) type {
+    if (tag) checkPayload(L, value, T);
+    return struct {
+        fn call(a: T) L.App.Msg {
+            return L.lift(if (tag) @unionInit(L.Msg, @tagName(value), a) else value(a));
+        }
+    };
+}
+
+fn Two(comptime L: type, comptime T: type, comptime T2: type, comptime value: anytype, comptime tag: bool) type {
+    return struct {
+        fn call(a: T, b: T2) L.App.Msg {
+            return L.lift(if (tag) @unionInit(L.Msg, @tagName(value), .{ a, b }) else value(a, b));
+        }
+    };
+}
+
+fn itemFn(comptime U: type, comptime row: anytype) *const fn (*Ui(UiOf(U).App), ?*const anyopaque, usize) El {
+    const W = struct {
+        fn call(r: *Ui(UiOf(U).App), _: ?*const anyopaque, i: usize) El {
+            return row(rebuild(U, r), i);
+        }
+    };
+    return &W.call;
+}
+
+fn itemCtxFn(comptime U: type, comptime Ctx: type, comptime row: anytype) *const fn (*Ui(UiOf(U).App), ?*const anyopaque, usize) El {
+    const W = struct {
+        fn call(r: *Ui(UiOf(U).App), p: ?*const anyopaque, i: usize) El {
+            return row(rebuild(U, r), @as(*const Ctx, @ptrCast(@alignCast(p.?))), i);
+        }
+    };
+    return &W.call;
+}
+
+fn groupFn(comptime U: type, comptime row: anytype) *const fn (*Ui(UiOf(U).App), usize) El {
+    const W = struct {
+        fn call(r: *Ui(UiOf(U).App), i: usize) El {
+            return row(rebuild(U, r), i);
+        }
+    };
+    return &W.call;
+}
+
+fn attach(r: anytype, e: El, list: anytype) void {
+    const K = @TypeOf(list);
+    if (K == El) return r.kid(e, list);
+    if (K == ?El) return if (list) |k| r.kid(e, k);
+    switch (@typeInfo(K)) {
+        .@"struct" => inline for (list) |k| attach(r, e, k),
+        else => for (list) |k| attach(r, e, k),
+    }
+}
+
+fn navEntries(r: anytype, items: anytype) []const NavEntry {
+    const out = r.arena.alloc(NavEntry, items.len) catch @panic("out of memory");
+    for (items, out) |it, *o| o.* = .{ .kind = @intCast(@backingInt(it.kind)), .icon = it.icon, .label = it.label };
+    return out;
+}
+
+fn setModel(r: anytype, e: El, comptime D: type, value: anytype) void {
+    const d = r.data(e.id);
+    const nav: NavModel = if (d.model) |m| switch (m) {
+        .nav => |n| n,
+        else => .{},
+    } else .{};
+    const raw: Model = switch (D.model) {
+        .strings => .{ .strings = @as([]const D.Item, value) },
+        .tabs => .{ .tabs = @as([]const D.Item, value) },
+        .selector => .{ .selector = @as([]const D.Item, value) },
+        .nav_items => .{ .nav = .{ .items = navEntries(r, @as([]const D.Item, value)), .titlebar = nav.titlebar, .title = nav.title } },
+        .nav_titlebar => .{ .nav = .{ .items = nav.items, .titlebar = @intCast(@backingInt(value)), .title = nav.title } },
+        .nav_title => .{ .nav = .{ .items = nav.items, .titlebar = nav.titlebar, .title = value } },
+        .tree => .{ .tree = @as([]const D.Item, value) },
+    };
+    d.model = if (D.model == .tree) raw.dupe(r.arena) else raw;
+}
+
+fn applyA11y(r: anytype, e: El, comptime Fields: type, value: anytype) void {
+    inline for (@typeInfo(@TypeOf(value)).@"struct".field_names) |name| {
+        if (!@hasDecl(Fields, name)) @compileError("no accessibility field '" ++ name ++ "'");
+        const D = @field(Fields, name);
+        r.set(e, D.pid, toValue(D.Type, @field(value, name)));
+    }
+}
+
+fn apply(ui: anytype, e: El, comptime D: type, value: anytype) void {
+    const U = @TypeOf(ui);
+    const r = ui.root();
+    switch (D.kind) {
+        .prop => r.set(e, D.pid, toValue(D.Type, value)),
+        .short => inline for (D.pids) |id| r.set(e, id, .{ .f32 = num(f32, value) }),
+        .quad => inline for (D.pids, 0..) |id, i| r.set(e, id, .{ .f32 = num(f32, value[i]) }),
+        .a11y => applyA11y(r, e, D.fields, value),
+        .event => r.hook(e, D.eid, if (comptime isStatic(@TypeOf(value))) staticHandler(U, D.payload, value) else .{ .value = UiOf(U).lift(value) }),
+        .virtual => {
+            r.set(e, c.XTK_PROP_ITEM_COUNT, .{ .i32 = @intCast(@min(value[0], std.math.maxInt(i32))) });
+            if (comptime value.len == 3) {
+                const ptr = value[1];
+                const Ctx = std.meta.Child(@TypeOf(ptr));
+                r.data(e.id).items = .{ .count = value[0], .ctx = ptr, .item = itemCtxFn(U, Ctx, value[2]) };
+            } else {
+                r.data(e.id).items = .{ .count = value[0], .item = itemFn(U, value[1]) };
+            }
+        },
+        .groups => {
+            const counts: []const i32 = value[0];
+            r.set(e, c.XTK_PROP_GROUPS, .{ .bytes = std.mem.sliceAsBytes(counts) });
+            r.data(e.id).groups = .{ .counts = counts, .header = groupFn(U, value[1]) };
+        },
+        .model => setModel(r, e, D, value),
+        .key => r.data(e.id).key = keyOf(value),
+        .focus => r.data(e.id).focus = keyOf(value),
+        .children => attach(r, e, value),
+        .menu => applyMenu(ui, e, value),
+        .radio_header => {
+            const t = r.el(c.XTK_CTRL_TEXT, &c.flux_ctrl_text);
+            r.set(t, c.XTK_PROP_TEXT, .{ .str = value });
+            r.kid(e, t);
+        },
+        .radio_items => for (value) |label| {
+            const t = r.el(c.XTK_CTRL_RADIO, &c.flux_ctrl_radio);
+            r.set(t, c.XTK_PROP_TEXT, .{ .str = label });
+            r.kid(e, t);
+        },
+    }
+}
+
+fn applyMenu(ui: anytype, e: El, value: anytype) void {
+    const r = ui.root();
+    const fly = r.el(c.XTK_CTRL_MENUFLY, &c.flux_ctrl_menufly);
+    inline for (value) |it| {
+        const mi = r.el(c.XTK_CTRL_MENUITEM, &c.flux_ctrl_menuitem);
+        if (@TypeOf(it) != Sep) {
+            inline for (@typeInfo(@TypeOf(it)).@"struct".field_names) |name| {
+                if (!@hasDecl(MenuItemSchema, name)) @compileError("menu item has no field '" ++ name ++ "'");
+                apply(ui, mi, @field(MenuItemSchema, name), @field(it, name));
+            }
+        }
+        r.kid(fly, mi);
+    }
+    r.kid(e, fly);
+}
+
+pub fn build(ui: anytype, comptime Schema: type, ty: c_int, module: *const c.FluxControlModule, opts: anytype) El {
+    const e = ui.root().el(ty, module);
+    const names = @typeInfo(@TypeOf(opts)).@"struct".field_names;
+    inline for (names) |name| {
+        if (!@hasDecl(Schema, name)) @compileError(@typeName(Schema) ++ " has no property or event '" ++ name ++ "'");
+        if (@field(Schema, name).kind == .radio_header) apply(ui, e, @field(Schema, name), @field(opts, name));
+    }
+    inline for (names) |name| {
+        if (@field(Schema, name).kind != .radio_header) apply(ui, e, @field(Schema, name), @field(opts, name));
+    }
+    return e;
+}
+
+pub fn primary(ui: anytype, e: El, id: c_int, text: []const u8) void {
+    ui.root().set(e, id, .{ .str = text });
+}
+
+pub fn enumProp(ui: anytype, e: El, id: c_int, v: c_int) void {
+    ui.root().set(e, id, .{ .enumeration = @intCast(v) });
+}
+
+pub fn boolProp(ui: anytype, e: El, id: c_int, v: bool) void {
+    ui.root().set(e, id, .{ .bool = v });
+}
+
+pub fn kids(ui: anytype, e: El, children: anytype) El {
+    attach(ui.root(), e, children);
+    return e;
+}
+
+pub const Style = struct {
+    bg: ?u32 = null,
+    border: ?u32 = null,
+    radius: ?f32 = null,
+    border_w: ?f32 = null,
+    opacity: ?f32 = null,
+    tx: ?f32 = null,
+    ty: ?f32 = null,
+    sx: ?f32 = null,
+    sy: ?f32 = null,
+    rot: ?f32 = null,
+};
+
+pub fn styled(ui: anytype, e: El, s: Style) El {
+    const r = ui.root();
+    if (s.bg) |v| r.set(e, c.XTK_PROP_STYLE_BG, .{ .color = v });
+    if (s.border) |v| r.set(e, c.XTK_PROP_STYLE_BORDER, .{ .color = v });
+    if (s.radius) |v| r.set(e, c.XTK_PROP_STYLE_RADIUS, .{ .f32 = v });
+    if (s.border_w) |v| r.set(e, c.XTK_PROP_STYLE_BORDER_W, .{ .f32 = v });
+    if (s.opacity) |v| r.set(e, c.XTK_PROP_STYLE_OPACITY, .{ .f32 = v });
+    if (s.tx) |v| r.set(e, c.XTK_PROP_STYLE_TX, .{ .f32 = v });
+    if (s.ty) |v| r.set(e, c.XTK_PROP_STYLE_TY, .{ .f32 = v });
+    if (s.sx) |v| r.set(e, c.XTK_PROP_STYLE_SX, .{ .f32 = v });
+    if (s.sy) |v| r.set(e, c.XTK_PROP_STYLE_SY, .{ .f32 = v });
+    if (s.rot) |v| r.set(e, c.XTK_PROP_STYLE_ROTATION, .{ .f32 = v });
+    return e;
+}
+
+pub const MotionOpts = struct {
+    implicit_mask: u32 = 0,
+    opacity_dur: f32 = 0,
+    transform_dur: f32 = 0,
+    brush_dur: f32 = 0,
+    enter_exit: ?c_int = null,
+};
+
+const MotionImplicitWire = extern struct {
+    mask: u32,
+    opacity_dur: f32,
+    transform_dur: f32,
+    brush_dur: f32,
+};
+
+pub fn motion(ui: anytype, e: El, m: MotionOpts) El {
+    const r = ui.root();
+    const wire = MotionImplicitWire{
+        .mask = m.implicit_mask,
+        .opacity_dur = m.opacity_dur,
+        .transform_dur = m.transform_dur,
+        .brush_dur = m.brush_dur,
+    };
+    const bytes = r.arena.dupe(u8, std.mem.asBytes(&wire)) catch @panic("out of memory");
+    r.set(e, c.XTK_PROP_MOTION_IMPLICIT, .{ .bytes = bytes });
+    if (m.enter_exit) |k| r.set(e, c.XTK_PROP_MOTION_ENTER_EXIT, .{ .enumeration = @intCast(k) });
+    return e;
+}
+
+const ConnectedCfgWire = extern struct {
+    kind: u32,
+    shadow: u32,
+    dip_x: f32,
+    dip_y: f32,
+    duration: f32,
+};
+
+pub fn connected(ui: anytype, e: El, key_name: []const u8, kind: c_int) El {
+    const r = ui.root();
+    const cw = ConnectedCfgWire{ .kind = @intCast(kind), .shadow = 1, .dip_x = 0, .dip_y = 0, .duration = 0 };
+    const bytes = r.arena.dupe(u8, std.mem.asBytes(&cw)) catch @panic("out of memory");
+    r.set(e, c.XTK_PROP_CONNECTED_CONFIG, .{ .bytes = bytes });
+    r.set(e, c.XTK_PROP_CONNECTED_KEY, .{ .str = key_name });
+    return e;
+}
+
+pub fn connectedCoord(ui: anytype, e: El, key_name: []const u8) El {
+    ui.root().set(e, c.XTK_PROP_CONNECTED_COORD, .{ .str = key_name });
+    return e;
 }
 
 pub const Theme = enum(c_int) {
@@ -276,20 +1090,23 @@ pub fn app(comptime A: type, comptime window: Window, comptime initial: A) type 
 }
 
 fn Runtime(comptime A: type) type {
-    const M = A.Msg;
+    const Msg = A.Msg;
     return struct {
         app: *A,
-        queue: std.ArrayList(M) = .empty,
+        queue: std.ArrayList(Msg) = .empty,
+        spare: std.ArrayList(Msg) = .empty,
         flux: ?*c.FluxApp = null,
         dirty: bool = true,
         scene: c.XtkScene = undefined,
         root: c.XtkCtrl = 0,
         tree: ?*Node = null,
         resub: bool = false,
+        texts: std.heap.ArenaAllocator = std.heap.ArenaAllocator.init(gpa),
 
         const Self = @This();
-        pub const tree_types = .{ Node, Sub, Prop(), Hook(A), Value };
+        pub const tree_types = .{ Node, Sub, Prop(), Hook(A), Value, Model };
         const Window_ = struct { first: i32, last: i32, lanes: i32 };
+        const MemoKey = struct { key: u64, rev: u64 };
 
         pub const Node = struct {
             rt: *Self,
@@ -304,6 +1121,11 @@ fn Runtime(comptime A: type) type {
             window: ?Window_ = null,
             echo: c.XtkChangeStamp = zero_stamp,
             user_events: u32 = 0,
+            memo: ?MemoKey = null,
+            model: ?Model = null,
+            focus: ?u64 = null,
+            owner: ?*Node = null,
+            stale: bool = false,
 
             fn hasSub(n: *const Node, event: u32) bool {
                 for (n.subs.items) |s| if (s.event == event) return true;
@@ -317,11 +1139,17 @@ fn Runtime(comptime A: type) type {
             fn destroy(n: *Node) void {
                 for (n.kids.items) |k| k.destroy();
                 for (n.props.items) |p| p.value.free();
+                if (n.model) |m| m.free(gpa);
                 n.props.deinit(gpa);
                 n.handlers.deinit(gpa);
                 n.subs.deinit(gpa);
                 n.kids.deinit(gpa);
                 gpa.destroy(n);
+            }
+
+            fn markStale(n: *Node) void {
+                var cur: ?*Node = n;
+                while (cur) |x| : (cur = x.owner) x.stale = true;
             }
         };
 
@@ -356,6 +1184,7 @@ fn Runtime(comptime A: type) type {
             if (ev.id == c.XTK_EVENT_REALIZE) {
                 const w = ev.payload.u.window;
                 node.window = .{ .first = w.first, .last = w.last, .lanes = w.lanes };
+                node.markStale();
                 self.dirty = true;
                 self.wake();
                 return c.XTK_EVENT_HANDLED;
@@ -363,7 +1192,7 @@ fn Runtime(comptime A: type) type {
             if (ev.change.revision > node.echo.revision) node.echo = ev.change;
             if (ev.cause == c.XTK_EVENT_CAUSE_USER and ev.id < 32) node.user_events |= @as(u32, 1) << @intCast(ev.id);
             for (node.handlers.items) |h| if (h.event == ev.id) {
-                self.queue.append(gpa, h.handler.make(&ev.payload)) catch return c.XTK_EVENT_CONTINUE;
+                self.queue.append(gpa, h.handler.make(&ev.payload, self.texts.allocator())) catch return c.XTK_EVENT_CONTINUE;
                 self.wake();
                 return c.XTK_EVENT_HANDLED;
             };
@@ -375,36 +1204,84 @@ fn Runtime(comptime A: type) type {
             ui: *Ui(A),
             txn: *c.XtkTxn,
             graveyard: std.ArrayList(*Node) = .empty,
+            owner: ?*Node = null,
+            focus: ?c.XtkNodeRef = null,
 
             fn propF32(props: []const Prop(), id: c_int, fallback: f32) f32 {
                 for (props) |p| if (p.id == id and p.value == .f32 and p.value.f32 > 0) return p.value.f32;
                 return fallback;
             }
 
+            const ListPos = struct { group: i32, item: i32 };
+
+            fn listRow(counts: []const i32, row: i32) ListPos {
+                var r_idx = row;
+                var item: i32 = 0;
+                for (counts, 0..) |raw, g| {
+                    const size: i32 = @max(raw, 0);
+                    if (r_idx == 0) return .{ .group = @intCast(g), .item = -1 };
+                    if (r_idx <= size) return .{ .group = @intCast(g), .item = item + r_idx - 1 };
+                    r_idx -= 1 + size;
+                    item += size;
+                }
+                return .{ .group = -1, .item = r_idx + item };
+            }
+
+            fn groupTotal(counts: []const i32) i32 {
+                var total: i32 = 0;
+                for (counts) |raw| total += @max(raw, 0);
+                return total;
+            }
+
+            fn realizeHeader(r: *Recon, id: usize, g: GroupSrc(A), group: i32) void {
+                const head = r.ui.el(c.XTK_CTRL_GROUPHEADER, &c.flux_ctrl_groupheader);
+                r.ui.data(head.id).key = (@as(u64, 1) << 62) | @as(u64, @intCast(group));
+                r.ui.kid(head, g.header(r.ui, @intCast(group)));
+                r.ui.kid(.{ .id = id }, head);
+            }
+
+            fn realizeItem(r: *Recon, id: usize, it: ItemSrc(A), row_idx: i32, item_idx: i32, span: usize) void {
+                const row = r.ui.el(c.XTK_CTRL_LISTITEM, &c.flux_ctrl_listitem);
+                r.ui.data(row.id).key = @as(usize, @intCast(row_idx)) % span;
+                r.ui.kid(row, it.item(r.ui, it.ctx, @intCast(item_idx)));
+                r.ui.kid(.{ .id = id }, row);
+            }
+
             fn realize(r: *Recon, id: usize, window: ?Window_) void {
                 const d = r.ui.data(id);
                 const it = d.items orelse return;
-                const count: i32 = @intCast(@min(it.count, std.math.maxInt(i32)));
+                const grp = d.groups;
+                const total_items: i32 = if (grp) |g| blk: {
+                    const n = groupTotal(g.counts);
+                    r.ui.set(.{ .id = id }, c.XTK_PROP_ITEM_COUNT, .{ .i32 = n });
+                    break :blk n;
+                } else @intCast(@min(it.count, std.math.maxInt(i32)));
+                const count: i32 = if (grp) |g| total_items + @as(i32, @intCast(g.counts.len)) else total_items;
+                if (count <= 0) return;
                 const rows: i32 = @intFromFloat(@ceil(propF32(d.props.items, c.XTK_PROP_HEIGHT, 600) /
                     propF32(d.props.items, c.XTK_PROP_ITEM_HEIGHT, 40)));
                 const w = window orelse Window_{ .first = 0, .last = rows + 3, .lanes = 1 };
                 var first = w.first;
                 var last = w.last;
                 if (last >= count) {
-                    const span = last - first;
+                    const span_w = last - first;
                     last = count - 1;
-                    first = @max(last - span, 0);
-                    first -= @rem(first, @max(w.lanes, 1));
+                    first = @max(last - span_w, 0);
+                    if (grp == null) first -= @rem(first, @max(w.lanes, 1));
                 }
                 first = @max(first, 0);
-                El(A).prop(.{ .ui = r.ui, .id = id }, c.XTK_PROP_REALIZED_FIRST, .{ .i32 = first });
+                r.ui.set(.{ .id = id }, c.XTK_PROP_REALIZED_FIRST, .{ .i32 = first });
                 const span: usize = @intCast(@max(last - first + 1, 1));
+                if (grp) |g| {
+                    const at = listRow(g.counts, first);
+                    if (at.item >= 0) r.realizeHeader(id, g, at.group);
+                }
                 var i = first;
                 while (i <= last) : (i += 1) {
-                    const row = r.ui.el(c.XTK_CTRL_LISTITEM, &c.flux_ctrl_listitem);
-                    row.key(@as(usize, @intCast(i)) % span);
-                    row.child(it.item(r.ui, @intCast(i)));
-                    r.ui.data(id).kids.append(r.ui.arena, row.id) catch @panic("out of memory");
+                    if (grp) |g| {
+                        const at = listRow(g.counts, i);
+                        if (at.item < 0) r.realizeHeader(id, g, at.group) else r.realizeItem(id, it, i, at.item, span);
+                    } else r.realizeItem(id, it, i, i, span);
                 }
             }
 
@@ -432,15 +1309,29 @@ fn Runtime(comptime A: type) type {
                 node.handlers.appendSlice(gpa, d.handlers.items) catch @panic("out of memory");
             }
 
-            fn storeProps(node: *Node, d: *const ElData(A)) void {
-                for (node.props.items) |p| p.value.free();
-                node.props.clearRetainingCapacity();
-                for (d.props.items) |p| {
-                    node.props.append(gpa, .{ .id = p.id, .value = p.value.dupe() catch @panic("out of memory") }) catch @panic("out of memory");
-                }
+            fn reuse(old: []Prop(), p: Prop()) Value {
+                for (old) |*o| if (o.id == p.id and o.value.same(p.value)) {
+                    const v = o.value;
+                    o.value = .{ .bool = false };
+                    return v;
+                };
+                return p.value.dupe() catch @panic("out of memory");
             }
 
-            fn create(r: *Recon, id: usize, parent: c.XtkNodeRef, before: c.XtkNodeRef) *Node {
+            fn storeProps(node: *Node, d: *const ElData(A)) void {
+                var next: std.ArrayList(Prop()) = .empty;
+                next.ensureTotalCapacity(gpa, d.props.items.len) catch @panic("out of memory");
+                for (d.props.items) |p| next.appendAssumeCapacity(.{ .id = p.id, .value = reuse(node.props.items, p) });
+                for (node.props.items) |p| p.value.free();
+                node.props.deinit(gpa);
+                node.props = next;
+            }
+
+            fn applyModel(r: *Recon, m: Model, target: c.XtkNodeRef) void {
+                if (!m.apply(r.ui.arena, r.txn, target)) @panic("set items failed");
+            }
+
+            fn create(r: *Recon, id: usize, parent: c.XtkNodeRef, before: c.XtkNodeRef, memo_key: ?MemoKey) *Node {
                 r.realize(id, null);
                 const d = r.ui.data(id);
                 var patches: std.ArrayList(c.XtkPropPatch) = .empty;
@@ -451,12 +1342,20 @@ fn Runtime(comptime A: type) type {
                 const local = c.xtk_txn_create(r.txn, d.ty, parent, before, patches.items.ptr, @intCast(patches.items.len));
                 if (local == std.math.maxInt(u32)) @panic("create failed");
                 const node = gpa.create(Node) catch @panic("out of memory");
-                node.* = .{ .rt = r.rt, .local = local, .ty = d.ty, .key = d.key };
+                node.* = .{ .rt = r.rt, .local = local, .ty = d.ty, .key = d.key, .memo = memo_key, .focus = d.focus, .owner = r.owner };
+                if (d.model) |m| {
+                    r.applyModel(m, localRef(local));
+                    node.model = m.dupe(gpa);
+                }
+                if (d.focus != null) r.focus = localRef(local);
                 storeProps(node, d);
                 takeHandlers(node, d);
                 r.subscribeAll(node, d);
+                const saved = r.owner;
+                if (memo_key != null) r.owner = node;
+                defer r.owner = saved;
                 for (r.ui.data(id).kids.items) |k| {
-                    node.kids.append(gpa, r.create(k, localRef(local), none())) catch @panic("out of memory");
+                    node.kids.append(gpa, r.place(null, k, localRef(local), none()).node) catch @panic("out of memory");
                 }
                 return node;
             }
@@ -465,34 +1364,60 @@ fn Runtime(comptime A: type) type {
                 if (!c.xtk_txn_set(r.txn, existing(ctrl), id, v.toC(), stamp)) @panic("set failed");
             }
 
-            fn forced(node: *Node, id: u32) bool {
+            const Forced = struct { ids: [32 * c.XTK_MIRROR_MAX]c.XtkPropertyId = undefined, len: usize = 0 };
+
+            fn forcedIds(node: *Node) Forced {
+                var f: Forced = .{};
                 var e: u32 = 1;
                 while (e < 32) : (e += 1) {
                     if (node.user_events & (@as(u32, 1) << @intCast(e)) == 0) continue;
                     var out: [c.XTK_MIRROR_MAX]c.XtkPropertyId = undefined;
                     const n = c.xtk_catalog_mirrors(node.ty, e, &out);
-                    for (out[0..n]) |m| if (m == id) return true;
+                    @memcpy(f.ids[f.len..][0..n], out[0..n]);
+                    f.len += n;
                 }
+                return f;
+            }
+
+            fn has(ids: []const c.XtkPropertyId, id: u32) bool {
+                for (ids) |m| if (m == id) return true;
                 return false;
             }
 
-            fn diffProps(r: *Recon, node: *Node, d: *const ElData(A)) void {
+            fn stored(props: []const Prop(), p: Prop()) bool {
+                for (props) |o| if (o.id == p.id) return o.value.same(p.value);
+                return false;
+            }
+
+            fn present(props: []const Prop(), id: u32) bool {
+                for (props) |p| if (p.id == id) return true;
+                return false;
+            }
+
+            fn diffProps(r: *Recon, node: *Node, d: *const ElData(A)) bool {
+                const f = forcedIds(node);
+                var changed = d.props.items.len != node.props.items.len;
                 for (d.props.items) |p| {
-                    var unchanged = false;
-                    for (node.props.items) |o| if (o.id == p.id and o.value.same(p.value)) {
-                        unchanged = true;
-                    };
-                    if (unchanged and !forced(node, p.id)) continue;
+                    const same = stored(node.props.items, p);
+                    changed = changed or !same;
+                    if (same and !has(f.ids[0..f.len], p.id)) continue;
                     r.set(node.ctrl, p.id, p.value, node.echo);
                 }
                 for (node.props.items) |o| {
-                    var kept = false;
-                    for (d.props.items) |p| if (p.id == o.id) {
-                        kept = true;
-                    };
-                    if (!kept) r.set(node.ctrl, o.id, o.value.reset(o.id), zero_stamp);
+                    if (present(d.props.items, o.id)) continue;
+                    r.set(node.ctrl, o.id, o.value.reset(o.id), zero_stamp);
                 }
                 node.user_events = 0;
+                return changed;
+            }
+
+            fn diffModel(r: *Recon, node: *Node, d: *const ElData(A)) void {
+                const next = d.model;
+                if (next == null and node.model == null) return;
+                if (next != null and node.model != null and Model.eql(next.?, node.model.?)) return;
+                r.applyModel(next orelse node.model.?.empty(), existing(node.ctrl));
+                if (node.model) |m| m.free(gpa);
+                node.model = if (next) |m| m.dupe(gpa) else null;
             }
 
             fn diffSubs(r: *Recon, node: *Node, d: *const ElData(A)) void {
@@ -515,42 +1440,125 @@ fn Runtime(comptime A: type) type {
                 r.subscribeAll(node, d);
             }
 
-            fn update(r: *Recon, node: *Node, id: usize) void {
+            fn update(r: *Recon, node: *Node, id: usize, memo_key: ?MemoKey) void {
                 r.realize(id, node.window);
                 const d = r.ui.data(id);
-                r.diffProps(node, d);
+                if (memo_key != null) node.stale = false;
+                const changed = r.diffProps(node, d);
+                r.diffModel(node, d);
+                if (d.focus != null and d.focus != node.focus) r.focus = existing(node.ctrl);
+                node.focus = d.focus;
                 takeHandlers(node, d);
                 r.diffSubs(node, d);
-                storeProps(node, d);
+                if (changed) storeProps(node, d);
                 node.key = d.key;
+                node.memo = memo_key;
+                const saved = r.owner;
+                if (memo_key != null) r.owner = node;
+                defer r.owner = saved;
                 const old = node.kids;
                 node.kids = .empty;
                 r.kids(old, r.ui.data(id).kids.items, existing(node.ctrl), &node.kids);
             }
 
+            const Slot = struct { memo: bool, key: u64, ty: u32 };
+
+            fn keyed(old: []const *Node) std.AutoHashMapUnmanaged(Slot, usize) {
+                var index: std.AutoHashMapUnmanaged(Slot, usize) = .empty;
+                for (old, 0..) |n, j| {
+                    const slot: Slot = if (n.memo) |m| .{ .memo = true, .key = m.key, .ty = 0 } else if (n.key) |k| .{ .memo = false, .key = k, .ty = n.ty } else continue;
+                    index.put(gpa, slot, j) catch @panic("out of memory");
+                }
+                return index;
+            }
+
+            fn plain(n: *const Node) bool {
+                return n.memo == null and n.key == null;
+            }
+
+            fn nextUnkeyed(old: []const *Node, cursor: usize) usize {
+                var i = cursor;
+                while (i < old.len and !plain(old[i])) i += 1;
+                return i;
+            }
+
             fn match(r: *Recon, old: []const *Node, new: []const usize, out: []?usize) void {
-                var used = gpa.alloc(bool, old.len) catch @panic("out of memory");
-                defer gpa.free(used);
-                @memset(used, false);
-                var cursor: usize = 0;
+                var index = keyed(old);
+                defer index.deinit(gpa);
+                var cursor = nextUnkeyed(old, 0);
                 for (new, 0..) |id, i| {
                     const d = r.ui.data(id);
-                    out[i] = null;
-                    if (d.key) |k| {
-                        for (old, 0..) |n, j| if (!used[j] and n.key != null and n.key.? == k and n.ty == d.ty) {
-                            out[i] = j;
-                            used[j] = true;
-                            break;
-                        };
+                    if (d.memo) |m| {
+                        out[i] = if (index.fetchRemove(.{ .memo = true, .key = m.key, .ty = 0 })) |kv| kv.value else null;
                         continue;
                     }
-                    while (cursor < old.len and (old[cursor].key != null or used[cursor])) cursor += 1;
-                    if (cursor < old.len and old[cursor].ty == d.ty) {
-                        out[i] = cursor;
-                        used[cursor] = true;
+                    if (d.key) |k| {
+                        out[i] = if (index.fetchRemove(.{ .memo = false, .key = k, .ty = d.ty })) |kv| kv.value else null;
+                        continue;
                     }
-                    if (cursor < old.len) cursor += 1;
+                    out[i] = if (cursor < old.len and old[cursor].ty == d.ty) cursor else null;
+                    if (cursor < old.len) cursor = nextUnkeyed(old, cursor + 1);
                 }
+            }
+
+            fn tailPos(tails: []const usize, assign: []const ?usize, v: usize) usize {
+                var lo: usize = 0;
+                var hi = tails.len;
+                while (lo < hi) {
+                    const mid = (lo + hi) / 2;
+                    if (assign[tails[mid]].? < v) lo = mid + 1 else hi = mid;
+                }
+                return lo;
+            }
+
+            fn stays(assign: []const ?usize) []bool {
+                const none_ix = std.math.maxInt(usize);
+                const keep = gpa.alloc(bool, assign.len) catch @panic("out of memory");
+                @memset(keep, false);
+                const prev = gpa.alloc(usize, assign.len) catch @panic("out of memory");
+                defer gpa.free(prev);
+                const tails = gpa.alloc(usize, assign.len) catch @panic("out of memory");
+                defer gpa.free(tails);
+                var len: usize = 0;
+                for (assign, 0..) |a, i| {
+                    const v = a orelse continue;
+                    const pos = tailPos(tails[0..len], assign, v);
+                    prev[i] = if (pos > 0) tails[pos - 1] else none_ix;
+                    tails[pos] = i;
+                    if (pos == len) len += 1;
+                }
+                var cur = if (len > 0) tails[len - 1] else none_ix;
+                while (cur != none_ix) : (cur = prev[cur]) keep[cur] = true;
+                return keep;
+            }
+
+            const Placed = struct { node: *Node, reused: bool };
+
+            fn adopt(r: *Recon, prev: ?*Node, id: usize, parent: c.XtkNodeRef, before: c.XtkNodeRef, memo_key: ?MemoKey) Placed {
+                if (prev) |n| if (n.ty == r.ui.data(id).ty) {
+                    r.update(n, id, memo_key);
+                    return .{ .node = n, .reused = true };
+                };
+                return .{ .node = r.create(id, parent, before, memo_key), .reused = false };
+            }
+
+            fn unwrap(r: *Recon, start: usize) usize {
+                var id = start;
+                while (r.ui.data(id).memo) |m| id = m.build(r.ui, m.ctx).id;
+                return id;
+            }
+
+            fn place(r: *Recon, prev: ?*Node, id: usize, parent: c.XtkNodeRef, before: c.XtkNodeRef) Placed {
+                const m = r.ui.data(id).memo orelse return r.adopt(prev, id, parent, before, null);
+                const key: MemoKey = .{ .key = m.key, .rev = m.rev orelse regionRev(m.key) };
+                if (prev) |n| if (n.memo != null and n.memo.?.key == key.key and n.memo.?.rev == key.rev and !n.stale and !r.rt.resub)
+                    return .{ .node = n, .reused = true };
+                return r.adopt(prev, r.unwrap(id), parent, before, key);
+            }
+
+            fn discard(r: *Recon, n: *Node) void {
+                _ = c.xtk_txn_drop(r.txn, existing(n.ctrl));
+                r.graveyard.append(gpa, n) catch @panic("out of memory");
             }
 
             fn kids(r: *Recon, old_list: std.ArrayList(*Node), new: []const usize, parent: c.XtkNodeRef, out: *std.ArrayList(*Node)) void {
@@ -563,25 +1571,20 @@ fn Runtime(comptime A: type) type {
                 defer gpa.free(taken);
                 @memset(taken, false);
                 out.resize(gpa, new.len) catch @panic("out of memory");
+                const stay = stays(assign);
+                defer gpa.free(stay);
                 var next = none();
-                var min_after: usize = std.math.maxInt(usize);
                 var i = new.len;
                 while (i > 0) {
                     i -= 1;
-                    const node = if (assign[i]) |oi| blk: {
-                        taken[oi] = true;
-                        const n = old.items[oi];
-                        r.update(n, new[i]);
-                        if (oi < min_after) min_after = oi else _ = c.xtk_txn_move(r.txn, parent, n.target(), next);
-                        break :blk n;
-                    } else r.create(new[i], parent, next);
-                    next = node.target();
-                    out.items[i] = node;
+                    const prev = if (assign[i]) |oi| old.items[oi] else null;
+                    const placed = r.place(prev, new[i], parent, next);
+                    if (placed.reused) taken[assign[i].?] = true;
+                    if (placed.reused and !stay[i]) _ = c.xtk_txn_move(r.txn, parent, placed.node.target(), next);
+                    next = placed.node.target();
+                    out.items[i] = placed.node;
                 }
-                for (old.items, 0..) |n, j| if (!taken[j]) {
-                    _ = c.xtk_txn_drop(r.txn, existing(n.ctrl));
-                    r.graveyard.append(gpa, n) catch @panic("out of memory");
-                };
+                for (old.items, 0..) |n, j| if (!taken[j]) r.discard(n);
             }
         };
 
@@ -600,21 +1603,30 @@ fn Runtime(comptime A: type) type {
         fn drain(self: *Self) bool {
             var drained = false;
             while (self.queue.items.len > 0) {
-                const msg = self.queue.orderedRemove(0);
-                self.app.update(msg);
+                std.mem.swap(std.ArrayList(Msg), &self.queue, &self.spare);
+                for (self.spare.items) |msg| self.app.update(msg);
+                self.spare.clearRetainingCapacity();
                 drained = true;
             }
+            if (drained) _ = self.texts.reset(.retain_capacity);
             return drained;
+        }
+
+        fn focusAfter(self: *Self, target: ?c.XtkNodeRef, result: *const c.XtkBatchResult) void {
+            const t = target orelse return;
+            const ctrl = if (t.kind == c.XTK_REF_LOCAL) result.controls[t.u.local].control else t.u.existing;
+            if (self.flux) |f| _ = c.flux_app_setfocus(f, ctrl);
         }
 
         fn frame(self: *Self) void {
             const drained = self.drain();
-            if (!drained and !self.dirty and self.tree != null) return;
+            const was_invalid = invalid.swap(false, .acq_rel);
+            if (!drained and !self.dirty and !was_invalid and self.tree != null) return;
             self.dirty = false;
             var arena_state = std.heap.ArenaAllocator.init(gpa);
             defer arena_state.deinit();
             var ui: Ui(A) = .{ .model = self.app, .arena = arena_state.allocator() };
-            const top = toEl(A, self.app.view(&ui));
+            const top = self.app.view(&ui);
             var txn = std.mem.zeroes(c.XtkTxn);
             if (!c.xtk_txn_begin(&self.scene, &txn)) @panic("begin failed");
             var recon: Recon = .{ .rt = self, .ui = &ui, .txn = &txn };
@@ -627,6 +1639,7 @@ fn Runtime(comptime A: type) type {
             const result = c.xtk_txn_commit(&txn, &diag) orelse
                 std.debug.panic("commit failed: stage {d} error {d} op {d}", .{ diag.stage, diag.@"error", diag.failed_op });
             resolve(next.items[0], result);
+            self.focusAfter(recon.focus, result);
             c.xtk_batchresult_destroy(result);
             self.tree = next.items[0];
             self.resub = false;
@@ -658,15 +1671,19 @@ fn Runtime(comptime A: type) type {
             store.* = model;
             self.* = .{ .app = store, .flux = flux, .scene = c.xtk_scene_fromhost(host) };
             self.root = c.xtk_scene_root(&self.scene);
+            live_app.store(flux, .release);
             c.flux_app_onframe(flux, frameCb, self);
             c.flux_app_redraw(flux);
             const code = c.flux_app_run(flux);
             c.flux_app_onframe(flux, null, null);
+            live_app.store(null, .release);
             self.flux = null;
             c.flux_host_destroy(host);
             c.flux_app_destroy(flux);
             if (self.tree) |t| t.destroy();
             self.queue.deinit(gpa);
+            self.spare.deinit(gpa);
+            self.texts.deinit();
             gpa.destroy(store);
             gpa.destroy(self);
             return @intCast(code & 0xff);
@@ -674,6 +1691,7 @@ fn Runtime(comptime A: type) type {
 
         fn rebind(node: *Node, self: *Self) void {
             node.rt = self;
+            node.stale = true;
             for (node.kids.items) |k| rebind(k, self);
         }
 
@@ -689,6 +1707,7 @@ fn Runtime(comptime A: type) type {
             const self = gpa.create(Self) catch @panic("out of memory");
             self.* = .{ .app = @ptrCast(@alignCast(state.model)), .flux = state.flux, .scene = c.xtk_scene_fromhost(state.host) };
             self.root = c.xtk_scene_root(&self.scene);
+            live_app.store(state.flux, .release);
             if (state.tree) |t| {
                 const tree: *Node = @ptrCast(@alignCast(t));
                 rebind(tree, self);
@@ -710,6 +1729,8 @@ fn Runtime(comptime A: type) type {
                 }
             }
             self.queue.deinit(gpa);
+            self.spare.deinit(gpa);
+            self.texts.deinit();
             gpa.destroy(self);
             state.rt = null;
         }

@@ -67,9 +67,10 @@ pub fn build(b: *std.Build) void {
         return;
     }
 
-    for ([_][]const u8{ "catalog", "counter", "virtual_list" }) |name| {
+    for ([_][]const u8{ "catalog", "counter", "virtual_list", "navigation", "gallery" }) |name| {
+        const source = if (std.mem.eql(u8, name, "gallery")) "examples/gallery/main.zig" else b.fmt("examples/{s}.zig", .{name});
         const exe_mod = b.createModule(.{
-            .root_source_file = b.path(b.fmt("examples/{s}.zig", .{name})),
+            .root_source_file = b.path(source),
             .target = target,
             .optimize = optimize,
         });
