@@ -2,11 +2,15 @@ const zx = @import("zxent");
 const common = @import("../common.zig");
 
 const split_modes = [_][]const u8{ "Inline", "CompactInline", "Overlay", "CompactOverlay" };
+const nav_labels = [_][]const u8{ "People", "Globe", "Message", "Mail" };
 
 pub const State = struct {
-    open: bool = false,
+    open: bool = true,
     mode: i32 = 0,
     right: bool = false,
+    open_len: f32 = 256,
+    compact_len: f32 = 48,
+    nav: i32 = -1,
 };
 
 pub const Msg = union(enum) {
@@ -14,6 +18,9 @@ pub const Msg = union(enum) {
     open: bool,
     mode: i32,
     place: bool,
+    open_len: f32,
+    compact_len: f32,
+    nav: i32,
 };
 
 pub fn update(s: *State, msg: Msg) void {
@@ -22,45 +29,69 @@ pub fn update(s: *State, msg: Msg) void {
         .open => |b| s.open = b,
         .mode => |m| s.mode = m,
         .place => |b| s.right = b,
+        .open_len => |v| s.open_len = v,
+        .compact_len => |v| s.compact_len = v,
+        .nav => |i| s.nav = i,
     }
 }
 
-fn paneItem(ui: anytype, icon: []const u8, label: []const u8) zx.El {
-    return zx.row(ui, .{ .h = 40, .items = .center }, .{
-        zx.row(ui, .{ .w = 48, .items = .center, .justify = .center }, .{
-            zx.fonticon(ui, icon, .{ .fontsize = 16 }),
-        }),
-        zx.text(ui, label, .{}),
+fn navRow(ui: anytype, right: *const bool, i: usize) zx.El {
+    const icon = zx.fonticon(ui, nav_labels[i], .{});
+    const label = zx.text(ui, nav_labels[i], .{});
+    if (right.*) return zx.row(ui, .{ .gap = 24, .items = .center, .pr = 2 }, .{ zx.text(ui, nav_labels[i], .{ .grow = 1 }), icon });
+    return zx.row(ui, .{ .gap = 24, .items = .center, .pl = 2 }, .{ icon, label });
+}
+
+fn pane(s: *const State, ui: anytype) zx.El {
+    return zx.column(ui, .{ .gap = 12, .fill = true, .items = .stretch, .pt = 12 }, .{
+        zx.text(ui, "PANE CONTENT", .{ .fontsize = 14, .fontweight = .semi_bold, .ml = 60 }),
+        zx.list(ui, .{ .grow = 1, .itemh = 40, .sel = s.nav, .on_select = .nav, .items = .{ nav_labels.len, &s.right, navRow } }, .{}),
+    });
+}
+
+fn content(s: *const State, ui: anytype) zx.El {
+    const label = if (s.nav >= 0) ui.fmt("{s} Page", .{nav_labels[@intCast(s.nav)]}) else "";
+    return zx.column(ui, .{ .gap = 12, .pl = 12, .pt = 12 }, .{
+        zx.text(ui, "SPLITVIEW CONTENT", .{ .fontsize = 14, .fontweight = .semi_bold }),
+        zx.text(ui, label, .{ .fontsize = 14 }),
+    });
+}
+
+fn option(ui: anytype, header: []const u8, control: zx.El) zx.El {
+    return zx.column(ui, .{ .gap = 4 }, .{ zx.text(ui, header, .{ .fontsize = 14 }), control });
+}
+
+fn options(s: *const State, ui: anytype) zx.El {
+    return zx.column(ui, .{ .gap = 12, .items = .start }, .{
+        zx.button(ui, "IsPaneOpen", .{ .style = if (s.open) zx.ButtonStyle.accent else zx.ButtonStyle.standard, .on_invoke = .toggle }),
+        option(ui, "Placement", zx.row(ui, .{ .gap = 12, .items = .center }, .{
+            zx.toggleswitch(ui, .{ .checked = s.right, .on_change = .place }),
+            zx.text(ui, if (s.right) "Right" else "Left", .{}),
+        })),
+        option(ui, "DisplayMode", zx.combo(ui, "", .{ .w = 196, .items = &split_modes, .sel = s.mode, .on_select = .mode })),
+        option(ui, "OpenPaneLength", zx.slider(ui, .{ .w = 196, .min = 128, .max = 500, .value = s.open_len, .step = 8, .on_change = .open_len })),
+        option(ui, "CompactPaneLength", zx.slider(ui, .{ .w = 196, .min = 24, .max = 128, .value = s.compact_len, .step = 8, .on_change = .compact_len })),
     });
 }
 
 pub fn view(s: *const State, ui: anytype) zx.El {
-    const pane = zx.column(ui, .{ .gap = 4, .items = .stretch, .py = 8 }, .{
-        paneItem(ui, "Home", "Home"),
-        paneItem(ui, "Folder", "Documents"),
-        paneItem(ui, "Camera", "Pictures"),
-        paneItem(ui, "Settings", "Settings"),
-    });
-    const content = zx.column(ui, .{ .gap = 12, .items = .start, .p = 16 }, .{
-        zx.button(ui, "\xE2\x98\xB0 Toggle pane", .{ .on_invoke = .toggle }),
-        zx.text(ui, "Main content area", .{ .fontsize = 20, .fontweight = .semi_bold }),
-        zx.text(ui, if (s.open) "The pane is open." else "The pane is collapsed.", .{ .fontsize = 13 }),
-    });
     return zx.column(ui, .{ .gap = 20, .items = .stretch }, .{
         common.header(ui, "SplitView", "A collapsible side pane beside main content: Inline and CompactInline push the content; Overlay and CompactOverlay float the pane over it."),
-        zx.row(ui, .{ .gap = 12, .items = .center, .wrap = .wrap }, .{
-            zx.combo(ui, "Display mode", .{ .items = &split_modes, .sel = s.mode, .on_select = .mode }),
-            zx.checkbox(ui, "Pane on right", .{ .checked = s.right, .on_change = .place }),
-        }),
-        zx.splitview(ui, .{
-            .h = 320,
-            .open = s.open,
-            .on_open = .open,
-            .display = @as(zx.SplitViewDisplayMode, @fromBackingInt(@intCast(s.mode))),
-            .placement = if (s.right) zx.SplitViewPanePlacement.right else zx.SplitViewPanePlacement.left,
-        }, .{
-            zx.splitbody(ui, .{}, .{content}),
-            zx.splitpane(ui, .{}, .{pane}),
-        }),
+        common.example(ui, "A basic SplitView.", zx.row(ui, .{ .gap = 24, .wrap = .wrap }, .{
+            zx.splitview(ui, .{
+                .w = 400,
+                .h = 300,
+                .open = s.open,
+                .on_open = .open,
+                .display = @as(zx.SplitViewDisplayMode, @fromBackingInt(@intCast(s.mode))),
+                .placement = if (s.right) zx.SplitViewPanePlacement.right else zx.SplitViewPanePlacement.left,
+                .openlen = s.open_len,
+                .compactlen = s.compact_len,
+            }, .{
+                zx.splitbody(ui, .{}, .{content(s, ui)}),
+                zx.splitpane(ui, .{}, .{pane(s, ui)}),
+            }),
+            options(s, ui),
+        })),
     });
 }

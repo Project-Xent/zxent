@@ -127,6 +127,7 @@ pub fn Handler(comptime M: type) type {
         index_bool: *const fn (i32, bool) M,
         range: *const fn (f32, f32) M,
         scroll: *const fn (ScrollPos) M,
+        move: *const fn (i32, i32) M,
 
         fn text(a: std.mem.Allocator, data: [*c]const u8, len: u32) []const u8 {
             if (data == null or len == 0) return "";
@@ -146,6 +147,7 @@ pub fn Handler(comptime M: type) type {
                 .rating => |f| f(u.rating.value, u.rating.count),
                 .index_bool => |f| f(u.index_bool.index, u.index_bool.value),
                 .range => |f| f(u.range.start, u.range.end),
+                .move => |f| f(u.move.from, u.move.to),
                 .scroll => |f| f(.{ .x = u.scroll.x, .y = u.scroll.y, .max_x = u.scroll.max_x, .max_y = u.scroll.max_y }),
             };
         }
@@ -659,7 +661,7 @@ fn regionRev(key: u64) u64 {
 }
 
 pub const Kind = enum { prop, short, quad, a11y, event, virtual, groups, model, key, focus, children, menu, radio_header, radio_items };
-pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, scroll };
+pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, scroll, move };
 pub const ModelKind = enum { strings, tabs, selector, nav_items, nav_titlebar, nav_title, tree };
 
 pub fn PropOf(comptime id: c_int, comptime T: type) type {
@@ -788,6 +790,7 @@ fn staticHandler(comptime U: type, comptime pay: Pay, comptime value: anytype) H
         .rating => .{ .rating = &Two(L, f64, i32, value, tag).call },
         .index_bool => .{ .index_bool = &Two(L, i32, bool, value, tag).call },
         .range => .{ .range = &Two(L, f32, f32, value, tag).call },
+        .move => .{ .move = &Two(L, i32, i32, value, tag).call },
     };
 }
 

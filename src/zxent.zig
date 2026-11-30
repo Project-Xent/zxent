@@ -1505,6 +1505,7 @@ pub const schema = struct {
         pub const on_select = rt.EventOf(c.XTK_EVENT_SELECT, .i32);
         pub const on_close = rt.EventOf(c.XTK_EVENT_CLOSE, .i32);
         pub const on_invoke = rt.EventOf(c.XTK_EVENT_INVOKE, .none);
+        pub const on_move = rt.EventOf(c.XTK_EVENT_MOVE, .move);
         pub const items = rt.ModelOf(.tabs, rt.Tab);
     };
     pub const tabitem = struct {

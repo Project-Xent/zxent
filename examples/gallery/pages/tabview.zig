@@ -14,6 +14,7 @@ pub const State = struct {
 pub const Msg = union(enum) {
     select: i32,
     close: i32,
+    move: struct { i32, i32 },
     add,
 };
 
@@ -21,6 +22,7 @@ pub fn update(s: *State, msg: Msg) void {
     switch (msg) {
         .select => |i| s.sel = i,
         .close => |i| closeTab(s, @intCast(i)),
+        .move => |m| moveTab(s, @intCast(m[0]), @intCast(m[1])),
         .add => addTab(s),
     }
 }
@@ -39,6 +41,22 @@ fn closeTab(s: *State, index: usize) void {
     std.mem.copyForwards(i32, s.ids[index .. s.count - 1], s.ids[index + 1 .. s.count]);
     s.count -= 1;
     s.sel = sel;
+}
+
+fn selectionAfterMove(sel: i32, from: i32, to: i32) i32 {
+    if (sel == from) return to;
+    if (from < sel and sel <= to) return sel - 1;
+    if (to <= sel and sel < from) return sel + 1;
+    return sel;
+}
+
+fn moveTab(s: *State, from: usize, to: usize) void {
+    if (from >= s.count or to >= s.count) return;
+    const id = s.ids[from];
+    if (from < to) std.mem.copyForwards(i32, s.ids[from..to], s.ids[from + 1 .. to + 1]);
+    if (to < from) std.mem.copyBackwards(i32, s.ids[to + 1 .. from + 1], s.ids[to..from]);
+    s.ids[to] = id;
+    s.sel = selectionAfterMove(s.sel, @intCast(from), @intCast(to));
 }
 
 fn addTab(s: *State) void {
@@ -66,6 +84,7 @@ pub fn view(s: *const State, ui: anytype) zx.El {
             .addvisible = true,
             .on_select = .select,
             .on_close = .close,
+            .on_move = .move,
             .on_invoke = .add,
         }, .{content})),
     });
