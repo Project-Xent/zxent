@@ -31,16 +31,12 @@ fn entry(comptime i: usize, icon: []const u8) struct { label: []const u8, icon: 
     return .{ .label = choices[i], .icon = icon, .on_invoke = Msg{ .menu = i } };
 }
 
-fn separator(ui: anytype) zx.El {
-    return zx.menuitem(ui, "", .{}, .{});
-}
-
 pub fn view(s: *const State, ui: anytype) zx.El {
     return zx.column(ui, .{ .gap = 20, .items = .stretch }, .{
         common.header(ui, "Menus & links", "MenuBar and DropDownButton open flyout menus; RepeatButton fires while held; HyperlinkButton opens a URL."),
         common.example(ui, "A MenuBar with File / Edit / Help menus.", common.card(ui, .{ .items = .stretch }, .{
             zx.menubar(ui, .{}, .{
-                zx.menufly(ui, .{ .text = "File" }, .{ item(ui, 4, ""), item(ui, 5, ""), separator(ui), item(ui, 6, "") }),
+                zx.menufly(ui, .{ .text = "File" }, .{ item(ui, 4, ""), item(ui, 5, ""), zx.menusep(ui), item(ui, 6, "") }),
                 zx.menufly(ui, .{ .text = "Edit" }, .{ item(ui, 7, "Undo"), item(ui, 8, "Redo") }),
                 zx.menufly(ui, .{ .text = "Help" }, .{item(ui, 9, "")}),
             }),

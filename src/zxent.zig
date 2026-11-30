@@ -25,6 +25,9 @@ pub const compose = rt.compose;
 pub const Str = rt.Str;
 pub const Style = rt.Style;
 pub const sep = rt.sep;
+pub fn menusep(ui: anytype) El {
+    return rt.build(ui, schema.menuitem, c.XTK_CTRL_MENUITEM, &c.flux_ctrl_menuitem, .{});
+}
 pub const MotionOpts = rt.MotionOpts;
 pub const styled = rt.styled;
 pub const motion = rt.motion;
