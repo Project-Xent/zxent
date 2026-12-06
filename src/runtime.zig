@@ -17,6 +17,15 @@ pub const ScrollPos = struct {
     }
 };
 
+pub const KeyMod = struct {
+    pub const none: u32 = c.XTK_KEY_MOD_NONE;
+    pub const shift: u32 = c.XTK_KEY_MOD_SHIFT;
+    pub const ctrl: u32 = c.XTK_KEY_MOD_CTRL;
+    pub const alt: u32 = c.XTK_KEY_MOD_ALT;
+    pub const meta: u32 = c.XTK_KEY_MOD_META;
+    pub const repeat: u32 = c.XTK_KEY_MOD_REPEAT;
+};
+
 pub const Value = union(enum) {
     bool: bool,
     i32: i32,
@@ -42,11 +51,11 @@ pub const Value = union(enum) {
         };
     }
 
-    fn reset(self: Value, id: u32) Value {
+    fn reset(self: Value, id: u32, ty: u32) Value {
         return switch (self) {
             .f32 => .{ .f32 = if (id == c.XTK_PROP_WIDTH or id == c.XTK_PROP_HEIGHT) std.math.nan(f32) else 0 },
-            .bool => .{ .bool = id == c.XTK_PROP_ENABLED },
-            .i32 => .{ .i32 = 0 },
+            .bool => .{ .bool = if (id == c.XTK_PROP_TAB_STOP) c.xtk_catalog_tabstop(ty) else id == c.XTK_PROP_ENABLED },
+            .i32 => .{ .i32 = if (id == c.XTK_PROP_TAB_INDEX) std.math.maxInt(i32) else 0 },
             .f64 => .{ .f64 = 0 },
             .enumeration => .{ .enumeration = 0 },
             .color => .{ .color = 0 },
@@ -128,6 +137,7 @@ pub fn Handler(comptime M: type) type {
         range: *const fn (f32, f32) M,
         scroll: *const fn (ScrollPos) M,
         move: *const fn (i32, i32) M,
+        key: *const fn (u32, u32) ?M,
 
         fn text(a: std.mem.Allocator, data: [*c]const u8, len: u32) []const u8 {
             if (data == null or len == 0) return "";
@@ -149,6 +159,7 @@ pub fn Handler(comptime M: type) type {
                 .range => |f| f(u.range.start, u.range.end),
                 .move => |f| f(u.move.from, u.move.to),
                 .scroll => |f| f(.{ .x = u.scroll.x, .y = u.scroll.y, .max_x = u.scroll.max_x, .max_y = u.scroll.max_y }),
+                .key => unreachable,
             };
         }
     };
@@ -660,8 +671,8 @@ fn regionRev(key: u64) u64 {
     return regions.get(key) orelse 0;
 }
 
-pub const Kind = enum { prop, short, quad, a11y, event, virtual, groups, model, key, focus, children, menu, radio_header, radio_items };
-pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, scroll, move };
+pub const Kind = enum { prop, short, quad, a11y, event, key_event, virtual, groups, model, key, focus, children, menu, radio_header, radio_items };
+pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, scroll, move, key };
 pub const ModelKind = enum { strings, tabs, selector, nav_items, nav_titlebar, nav_title, tree };
 
 pub fn PropOf(comptime id: c_int, comptime T: type) type {
@@ -698,6 +709,14 @@ pub fn EventOf(comptime id: c_int, comptime pay: Pay) type {
         pub const kind: Kind = .event;
         pub const eid = id;
         pub const payload = pay;
+    };
+}
+
+pub fn KeyEventOf(comptime id: c_int, comptime EventType: type) type {
+    return struct {
+        pub const kind: Kind = .key_event;
+        pub const eid = id;
+        pub const Event = EventType;
     };
 }
 
@@ -791,7 +810,27 @@ fn staticHandler(comptime U: type, comptime pay: Pay, comptime value: anytype) H
         .index_bool => .{ .index_bool = &Two(L, i32, bool, value, tag).call },
         .range => .{ .range = &Two(L, f32, f32, value, tag).call },
         .move => .{ .move = &Two(L, i32, i32, value, tag).call },
+        .key => unreachable,
     };
+}
+
+fn KeyHandler(comptime L: type, comptime Event: type, comptime value: anytype) Handler(L.App.Msg) {
+    if (comptime @TypeOf(value) == EnumLiteral) {
+        const W = struct {
+            fn call(_: u32, _: u32) ?L.App.Msg {
+                return L.lift(@as(L.Msg, value));
+            }
+        };
+        return .{ .key = &W.call };
+    }
+    const W = struct {
+        fn call(code: u32, mods: u32) ?L.App.Msg {
+            const ev: Event = .{ .code = @enumFromInt(@as(c_int, @intCast(code))), .mods = mods };
+            const res = value(ev);
+            return if (@typeInfo(@TypeOf(res)) == .optional) (if (res) |m| L.lift(m) else null) else L.lift(res);
+        }
+    };
+    return .{ .key = &W.call };
 }
 
 fn checkPayload(comptime L: type, comptime value: anytype, comptime T: type) void {
@@ -894,6 +933,7 @@ fn apply(ui: anytype, e: El, comptime D: type, value: anytype) void {
         .quad => inline for (D.pids, 0..) |id, i| r.set(e, id, .{ .f32 = num(f32, value[i]) }),
         .a11y => applyA11y(r, e, D.fields, value),
         .event => r.hook(e, D.eid, if (comptime isStatic(@TypeOf(value))) staticHandler(U, D.payload, value) else .{ .value = UiOf(U).lift(value) }),
+        .key_event => r.hook(e, D.eid, KeyHandler(UiOf(U), D.Event, value)),
         .virtual => {
             r.set(e, c.XTK_PROP_ITEM_COUNT, .{ .i32 = @intCast(@min(value[0], std.math.maxInt(i32))) });
             if (comptime value.len == 3) {
@@ -1195,6 +1235,16 @@ fn Runtime(comptime A: type) type {
             if (ev.change.revision > node.echo.revision) node.echo = ev.change;
             if (ev.cause == c.XTK_EVENT_CAUSE_USER and ev.id < 32) node.user_events |= @as(u32, 1) << @intCast(ev.id);
             for (node.handlers.items) |h| if (h.event == ev.id) {
+                if (h.handler == .key) {
+                    const k = ev.payload.u.key;
+                    const maybe = h.handler.key(k.code, k.mods);
+                    if (maybe) |msg| {
+                        self.queue.append(gpa, msg) catch return c.XTK_EVENT_CONTINUE;
+                        self.wake();
+                        return c.XTK_EVENT_HANDLED | c.XTK_EVENT_PREVENT_DEFAULT | c.XTK_EVENT_STOP_PROPAGATION;
+                    }
+                    return c.XTK_EVENT_CONTINUE;
+                }
                 self.queue.append(gpa, h.handler.make(&ev.payload, self.texts.allocator())) catch return c.XTK_EVENT_CONTINUE;
                 self.wake();
                 return c.XTK_EVENT_HANDLED;
@@ -1295,7 +1345,11 @@ fn Runtime(comptime A: type) type {
             }
 
             fn subscribe(r: *Recon, node: *Node, target: c.XtkNodeRef, event: u32) void {
-                const token = c.xtk_txn_on(r.txn, target, event, c.XTK_EVENT_PHASE_MASK_TARGET, trampoline, node);
+                const phases: u32 = if (event == c.XTK_EVENT_KEY_DOWN or event == c.XTK_EVENT_KEY_UP)
+                    c.XTK_EVENT_PHASE_MASK_TARGET | c.XTK_EVENT_PHASE_MASK_BUBBLE
+                else
+                    c.XTK_EVENT_PHASE_MASK_TARGET;
+                const token = c.xtk_txn_on(r.txn, target, event, phases, trampoline, node);
                 if (token == std.math.maxInt(u32)) @panic("subscribe failed");
                 node.subs.append(gpa, .{ .event = event, .pending = true, .token = token }) catch @panic("out of memory");
             }
@@ -1408,7 +1462,7 @@ fn Runtime(comptime A: type) type {
                 }
                 for (node.props.items) |o| {
                     if (present(d.props.items, o.id)) continue;
-                    r.set(node.ctrl, o.id, o.value.reset(o.id), zero_stamp);
+                    r.set(node.ctrl, o.id, o.value.reset(o.id, node.ty), zero_stamp);
                 }
                 node.user_events = 0;
                 return changed;

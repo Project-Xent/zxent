@@ -52,5 +52,10 @@ pub fn view(_: *const State, ui: anytype) zx.El {
                 zx.fonticon(ui, "Forward", .{ .mirrorrtl = true }),
             }),
         })),
+        common.example(ui, "Multiline wrapping, truncation, and text selection.", common.card(ui, .{ .gap = 12, .items = .stretch }, .{
+            zx.text(ui, "Project Xent shapes DirectWrite paragraphs across scripts, wrapping cleanly inside responsive containers while preserving line metrics and baseline rhythm.", .{ .fontsize = 14, .textwrap = true }),
+            zx.text(ui, "When vertical space is limited, setting max_lines to 2 with word_ellipsis truncates overflowing prose neatly at a word boundary without clipping stacked glyphs or descenders.", .{ .fontsize = 14, .textwrap = true, .maxlines = 2, .trim = .word_ellipsis }),
+            zx.text(ui, "Selectable paragraph:\nDrag with the mouse or use Shift+Arrow keys and Ctrl+C to copy across multiple lines.", .{ .fontsize = 14, .textwrap = true, .selectable = true }),
+        })),
     });
 }
