@@ -45,7 +45,7 @@ pub fn view(s: *const State, ui: anytype) zx.El {
             labeled(ui, "Image", .{ .text = "Katherine Johnson", .badgeimage = assets.wallpaper(), .badgetext = "landscape photo" }),
         })),
         common.example(ui, "Live badge + group toggle.", common.card(ui, .{ .gap = 16, .items = .center }, .{
-            zx.avatar(ui, .{ .w = 96, .h = 96, .text = "Fluxent User", .badgevalue = s.badge, .group = s.group }),
+            zx.avatar(ui, .{ .w = 96, .h = 96, .text = "FluXent User", .badgevalue = s.badge, .group = s.group }),
             zx.row(ui, .{ .gap = 12, .items = .center, .wrap = .wrap }, .{
                 zx.button(ui, "Badge -", .{ .on_invoke = Msg{ .badge = -1 } }),
                 zx.text(ui, ui.fmt("Badge: {d}", .{s.badge}), .{ .fontsize = 13 }),

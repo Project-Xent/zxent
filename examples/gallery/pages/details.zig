@@ -31,7 +31,10 @@ pub const State = struct {
     sort: usize = 0,
     desc: bool = false,
     order: [cols]usize = .{ 0, 1, 2, 3 },
-    widths: [cols]f32 = .{ 260, 200, 160, 120 },
+    widths: [cols]f32 = .{ 340, 280, 240, 200 },
+    scroll_x: f32 = 0,
+    ctx_act: ?u8 = null,
+    ctx_row: usize = 0,
 };
 
 pub const Msg = union(enum) {
@@ -39,6 +42,8 @@ pub const Msg = union(enum) {
     resize: struct { usize, f32 },
     fit: usize,
     reorder: struct { usize, i32 },
+    scroll: f32,
+    ctx: struct { u8, usize },
 };
 
 fn fitWidth(col: usize) f32 {
@@ -67,6 +72,11 @@ pub fn update(s: *State, msg: Msg) void {
                 s.order[@intCast(i)] = s.order[@intCast(i + step)];
             }
             s.order[to] = col;
+        },
+        .scroll => |x| s.scroll_x = x,
+        .ctx => |p| {
+            s.ctx_act = p[0];
+            s.ctx_row = p[1];
         },
     }
 }
@@ -122,11 +132,16 @@ fn column(ui: anytype, s: *const State, col: usize) zx.El {
     };
 }
 
+fn onScroll(p: zx.ScrollPos) Msg {
+    return .{ .scroll = p.x };
+}
+
 fn detailsRow(ui: anytype, env: *const Env, index: usize) zx.El {
+    const row_idx = env.rows[index];
     var kids: [cols]zx.El = undefined;
     for (0..cols) |i| {
         const col = env.s.order[i];
-        kids[i] = zx.text(ui, data[env.rows[index]].cells[col], .{
+        kids[i] = zx.text(ui, data[row_idx].cells[col], .{
             .w = env.s.widths[col] - cell_pad,
             .ml = cell_pad,
             .fontsize = @as(f32, if (col > 0) 12 else 14),
@@ -134,21 +149,62 @@ fn detailsRow(ui: anytype, env: *const Env, index: usize) zx.El {
             .trim = .char,
         });
     }
-    return zx.row(ui, .{ .items = .center }, &kids);
+    return zx.row(ui, .{
+        .items = .center,
+        .context_menu = .{
+            .{ .label = "Open item", .icon = "OpenInNewWindow", .on_invoke = Msg{ .ctx = .{ 0, row_idx } } },
+            .{ .label = "Copy name", .icon = "Copy", .on_invoke = Msg{ .ctx = .{ 1, row_idx } } },
+            zx.sep,
+            .{ .label = "Properties", .icon = "Info", .on_invoke = Msg{ .ctx = .{ 2, row_idx } } },
+        },
+    }, &kids);
 }
 
 pub fn view(s: *const State, ui: anytype) zx.El {
     const env = ui.root().arena.create(Env) catch @panic("out of memory");
     env.* = .{ .s = s, .rows = sortedRows(s) };
     var hdr_kids: [cols]zx.El = undefined;
-    for (0..cols) |i| hdr_kids[i] = column(ui, s, s.order[i]);
-    const header = zx.row(ui, .{ .padding = .{ 16, 0, 12, 0 }, .fill = false }, .{zx.colheader(ui, .{}, &hdr_kids)});
+    var total_w: f32 = 0;
+    for (0..cols) |i| {
+        const col = s.order[i];
+        hdr_kids[i] = column(ui, s, col);
+        total_w += s.widths[col];
+    }
+    const header = zx.colheader(ui, .{
+        .ml = 16,
+        .mr = 12,
+        .x = s.scroll_x,
+        .on_scroll = onScroll,
+    }, &hdr_kids);
+    const list_view = zx.list(ui, .{
+        .h = 380,
+        .itemh = 36,
+        .contentw = total_w + 28.0,
+        .x = s.scroll_x,
+        .y = std.math.nan(f32),
+        .on_scroll = onScroll,
+        .items = .{ data.len, env, detailsRow },
+    }, .{});
+    const table = zx.card(ui, .{
+        .items = .stretch,
+        .context_menu = .{
+            .{ .label = "Reset sort", .icon = "Sort", .on_invoke = Msg{ .sort = 0 } },
+            .{ .label = "Fit first column", .icon = "AutoEnhanceOn", .on_invoke = Msg{ .fit = 0 } },
+        },
+    }, .{zx.column(ui, .{ .items = .stretch }, .{ header, list_view })});
+    const status = if (s.ctx_act) |act| blk: {
+        const label = switch (act) {
+            0 => "Open item",
+            1 => "Copy name",
+            else => "Properties",
+        };
+        break :blk ui.fmt("Scroll X: {d:.0} px | Context menu: {s} \"{s}\"", .{ s.scroll_x, label, data[s.ctx_row].cells[0] });
+    } else ui.fmt("Scroll X: {d:.0} px | Right-click any row for ContextFlyout", .{s.scroll_x});
     return zx.column(ui, .{ .gap = 20, .items = .stretch }, .{
-        common.header(ui, "Details header", "File Explorer's column header over a list, as Files builds it."),
-        common.example(ui, "Click a header to sort, drag a divider to resize, double-click it to fit, drag a header to reorder.", zx.list(ui, .{
-            .h = 420,
-            .itemh = 36,
-            .items = .{ data.len, env, detailsRow },
-        }, .{header})),
+        common.header(ui, "Details header", "File Explorer's column header over a virtualized list, horizontally synced."),
+        common.example(ui, "Click a header to sort, drag/Shift+wheel to scroll header & list together, right-click any row.", zx.column(ui, .{ .gap = 8, .items = .stretch }, .{
+            table,
+            zx.text(ui, status, .{ .fontsize = 12 }),
+        })),
     });
 }

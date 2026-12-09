@@ -27,6 +27,7 @@ pub const pager = @import("pages/pager.zig");
 pub const scroll_bar = @import("pages/scroll_bar.zig");
 pub const image = @import("pages/image.zig");
 pub const person_picture = @import("pages/person_picture.zig");
+pub const shapes = @import("pages/shapes.zig");
 pub const motion = @import("pages/motion.zig");
 pub const commandbar = @import("pages/commandbar.zig");
 pub const menus = @import("pages/menus.zig");

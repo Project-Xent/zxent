@@ -26,6 +26,259 @@ pub const KeyMod = struct {
     pub const repeat: u32 = c.XTK_KEY_MOD_REPEAT;
 };
 
+pub const SelRange = extern struct {
+    first: i32,
+    last: i32,
+
+    pub fn has(self: SelRange, index: i32) bool {
+        return index >= self.first and index <= self.last;
+    }
+};
+
+pub fn selrangesHas(ranges: []const SelRange, index: i32) bool {
+    var lo: usize = 0;
+    var hi: usize = ranges.len;
+    while (lo < hi) {
+        const mid = lo + (hi - lo) / 2;
+        if (index < ranges[mid].first) {
+            hi = mid;
+        } else if (index > ranges[mid].last) {
+            lo = mid + 1;
+        } else {
+            return true;
+        }
+    }
+    return false;
+}
+
+pub fn selrangesCount(ranges: []const SelRange) u32 {
+    var total: u32 = 0;
+    for (ranges) |r| {
+        if (r.last >= r.first) total += @intCast(r.last - r.first + 1);
+    }
+    return total;
+}
+
+pub const Point = extern struct {
+    x: f32,
+    y: f32,
+};
+
+pub const LinearGrad = struct {
+    x0: f32,
+    y0: f32,
+    x1: f32,
+    y1: f32,
+    s0: f32 = 0,
+    s1: f32 = 1,
+    c0: u32,
+    c1: u32,
+};
+
+const RawLinearGrad = extern struct {
+    x0: f32,
+    y0: f32,
+    x1: f32,
+    y1: f32,
+    s0: f32,
+    s1: f32,
+    c0: c.XentColor,
+    c1: c.XentColor,
+};
+
+fn dlColor(rgba: u32) c.XentColor {
+    return .{ .r = @truncate(rgba >> 24), .g = @truncate(rgba >> 16), .b = @truncate(rgba >> 8), .a = @truncate(rgba) };
+}
+
+fn dlRect(x: f32, y: f32, w: f32, h: f32) c.XentRect {
+    return .{ .x = x, .y = y, .w = w, .h = h };
+}
+
+fn dlGrad(g: LinearGrad) c.XentLinearGrad {
+    return .{ .x0 = g.x0, .y0 = g.y0, .x1 = g.x1, .y1 = g.y1, .s0 = g.s0, .s1 = g.s1, .c0 = dlColor(g.c0), .c1 = dlColor(g.c1) };
+}
+
+pub const Dl = struct {
+    raw: ?*c.XentDlBuilder,
+    buf: ?[]u8 = null,
+
+    pub fn init() Dl {
+        return .{ .raw = c.xent_dl_begin() };
+    }
+
+    pub fn deinit(self: *Dl) void {
+        if (self.raw) |b| {
+            c.xent_dl_abort(b);
+            self.raw = null;
+        }
+        if (self.buf) |b| {
+            gpa.free(b);
+            self.buf = null;
+        }
+    }
+
+    pub fn fillRect(self: *Dl, x: f32, y: f32, w: f32, h: f32, color: u32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_fillrect(b, dlRect(x, y, w, h), dlColor(color));
+        return self;
+    }
+
+    pub fn strokeRect(self: *Dl, x: f32, y: f32, w: f32, h: f32, color: u32, width: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_strokerect(b, dlRect(x, y, w, h), dlColor(color), width);
+        return self;
+    }
+
+    pub fn fillRRect(self: *Dl, x: f32, y: f32, w: f32, h: f32, rx: f32, ry: f32, color: u32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_fillrrectxy(b, dlRect(x, y, w, h), rx, ry, dlColor(color));
+        return self;
+    }
+
+    pub fn strokeRRect(self: *Dl, x: f32, y: f32, w: f32, h: f32, rx: f32, ry: f32, color: u32, width: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_strokerrectxy(b, dlRect(x, y, w, h), rx, ry, dlColor(color), width);
+        return self;
+    }
+
+    pub fn fillRectGrad(self: *Dl, x: f32, y: f32, w: f32, h: f32, grad: LinearGrad) *Dl {
+        if (self.raw) |b| {
+            const g = dlGrad(grad);
+            _ = c.xent_dl_fillrectgrad(b, dlRect(x, y, w, h), &g);
+        }
+        return self;
+    }
+
+    pub fn fillEllipse(self: *Dl, x: f32, y: f32, w: f32, h: f32, color: u32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_fillellipse(b, dlRect(x, y, w, h), dlColor(color));
+        return self;
+    }
+
+    pub fn strokeEllipse(self: *Dl, x: f32, y: f32, w: f32, h: f32, color: u32, width: f32, cap: u32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_strokeellipse(b, dlRect(x, y, w, h), dlColor(color), width, @intCast(cap));
+        return self;
+    }
+
+    pub fn strokeLine(self: *Dl, x0: f32, y0: f32, x1: f32, y1: f32, color: u32, width: f32, cap: u32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_strokeline(b, x0, y0, x1, y1, dlColor(color), width, @intCast(cap));
+        return self;
+    }
+
+    pub fn pathBegin(self: *Dl) u32 {
+        return if (self.raw) |b| c.xent_dl_pathbegin(b) else 0;
+    }
+
+    pub fn pathMove(self: *Dl, x: f32, y: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_pathmove(b, x, y);
+        return self;
+    }
+
+    pub fn pathLine(self: *Dl, x: f32, y: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_pathline(b, x, y);
+        return self;
+    }
+
+    pub fn pathQuad(self: *Dl, cx: f32, cy: f32, x: f32, y: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_pathquad(b, cx, cy, x, y);
+        return self;
+    }
+
+    pub fn pathCubic(self: *Dl, c1x: f32, c1y: f32, c2x: f32, c2y: f32, x: f32, y: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_pathcubic(b, c1x, c1y, c2x, c2y, x, y);
+        return self;
+    }
+
+    pub fn pathArc(self: *Dl, rx: f32, ry: f32, rot_deg: f32, large_arc: bool, sweep_cw: bool, x: f32, y: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_patharc(b, rx, ry, rot_deg, large_arc, sweep_cw, x, y);
+        return self;
+    }
+
+    pub fn pathClose(self: *Dl) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_pathclose(b);
+        return self;
+    }
+
+    pub fn fillPath(self: *Dl, path_idx: u32, rule: u32, color: u32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_fillpath(b, path_idx, @intCast(rule), dlColor(color));
+        return self;
+    }
+
+    pub fn fillPathGrad(self: *Dl, path_idx: u32, rule: u32, grad: LinearGrad) *Dl {
+        if (self.raw) |b| {
+            const g = dlGrad(grad);
+            _ = c.xent_dl_fillpathgrad(b, path_idx, @intCast(rule), &g);
+        }
+        return self;
+    }
+
+    pub fn strokePath(self: *Dl, path_idx: u32, width: f32, miter_limit: f32, dash_offset: f32, start_cap: u32, end_cap: u32, dash_cap: u32, join: u32, dashes: []const f32, color: u32) *Dl {
+        if (self.raw) |b| {
+            const st: c.XentStrokeStyle = .{
+                .width = width,
+                .miter_limit = miter_limit,
+                .dash_offset = dash_offset,
+                .start_cap = @intCast(start_cap),
+                .end_cap = @intCast(end_cap),
+                .dash_cap = @intCast(dash_cap),
+                .join = @intCast(join),
+                .dashes = if (dashes.len > 0) dashes.ptr else null,
+                .ndash = @intCast(dashes.len),
+            };
+            _ = c.xent_dl_strokepath(b, path_idx, &st, dlColor(color));
+        }
+        return self;
+    }
+
+    pub fn strokePathGrad(self: *Dl, path_idx: u32, width: f32, miter_limit: f32, dash_offset: f32, start_cap: u32, end_cap: u32, dash_cap: u32, join: u32, dashes: []const f32, grad: LinearGrad) *Dl {
+        if (self.raw) |b| {
+            const st: c.XentStrokeStyle = .{
+                .width = width,
+                .miter_limit = miter_limit,
+                .dash_offset = dash_offset,
+                .start_cap = @intCast(start_cap),
+                .end_cap = @intCast(end_cap),
+                .dash_cap = @intCast(dash_cap),
+                .join = @intCast(join),
+                .dashes = if (dashes.len > 0) dashes.ptr else null,
+                .ndash = @intCast(dashes.len),
+            };
+            const g = dlGrad(grad);
+            _ = c.xent_dl_strokepathgrad(b, path_idx, &st, &g);
+        }
+        return self;
+    }
+
+    pub fn pushClip(self: *Dl, x: f32, y: f32, w: f32, h: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_pushcliprect(b, dlRect(x, y, w, h));
+        return self;
+    }
+
+    pub fn popClip(self: *Dl) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_popclip(b);
+        return self;
+    }
+
+    pub fn pushOpacity(self: *Dl, opacity: f32) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_pushopacity(b, opacity);
+        return self;
+    }
+
+    pub fn popOpacity(self: *Dl) *Dl {
+        if (self.raw) |b| _ = c.xent_dl_popopacity(b);
+        return self;
+    }
+
+    pub fn finish(self: *Dl) []const u8 {
+        const b = self.raw orelse return &.{};
+        self.raw = null;
+        const dl = c.xent_dl_end(b) orelse return &.{};
+        defer c.xent_dl_free(dl);
+        const need = c.xent_dl_encode(dl, null, 0);
+        if (need == 0) return &.{};
+        if (self.buf) |prev| gpa.free(prev);
+        const out = gpa.alloc(u8, need) catch return &.{};
+        _ = c.xent_dl_encode(dl, out.ptr, need);
+        self.buf = out;
+        return out;
+    }
+};
+
 pub const Value = union(enum) {
     bool: bool,
     i32: i32,
@@ -135,6 +388,7 @@ pub fn Handler(comptime M: type) type {
         rating: *const fn (f64, i32) M,
         index_bool: *const fn (i32, bool) M,
         range: *const fn (f32, f32) M,
+        ranges: *const fn ([]const SelRange, i32) M,
         scroll: *const fn (ScrollPos) M,
         move: *const fn (i32, i32) M,
         key: *const fn (u32, u32) ?M,
@@ -142,6 +396,15 @@ pub fn Handler(comptime M: type) type {
         fn text(a: std.mem.Allocator, data: [*c]const u8, len: u32) []const u8 {
             if (data == null or len == 0) return "";
             return a.dupe(u8, data[0..len]) catch "";
+        }
+
+        fn sliceRanges(a: std.mem.Allocator, data: [*c]const c.XtkSelRange, count: u32) []const SelRange {
+            if (data == null or count == 0) return &.{};
+            const out = a.alloc(SelRange, count) catch return &.{};
+            for (0..count) |i| {
+                out[i] = .{ .first = data[i].first, .last = data[i].last };
+            }
+            return out;
         }
 
         fn make(self: @This(), p: *const c.XtkEventPayload, a: std.mem.Allocator) M {
@@ -157,6 +420,7 @@ pub fn Handler(comptime M: type) type {
                 .rating => |f| f(u.rating.value, u.rating.count),
                 .index_bool => |f| f(u.index_bool.index, u.index_bool.value),
                 .range => |f| f(u.range.start, u.range.end),
+                .ranges => |f| f(sliceRanges(a, u.ranges.data, u.ranges.count), u.ranges.lead),
                 .move => |f| f(u.move.from, u.move.to),
                 .scroll => |f| f(.{ .x = u.scroll.x, .y = u.scroll.y, .max_x = u.scroll.max_x, .max_y = u.scroll.max_y }),
                 .key => unreachable,
@@ -671,8 +935,8 @@ fn regionRev(key: u64) u64 {
     return regions.get(key) orelse 0;
 }
 
-pub const Kind = enum { prop, short, quad, a11y, event, key_event, virtual, groups, model, key, focus, children, menu, radio_header, radio_items };
-pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, scroll, move, key };
+pub const Kind = enum { prop, bytes_prop, short, quad, a11y, event, key_event, virtual, groups, model, key, focus, children, menu, radio_header, radio_items };
+pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, ranges, scroll, move, key };
 pub const ModelKind = enum { strings, tabs, selector, nav_items, nav_titlebar, nav_title, tree };
 
 pub fn PropOf(comptime id: c_int, comptime T: type) type {
@@ -680,6 +944,14 @@ pub fn PropOf(comptime id: c_int, comptime T: type) type {
         pub const kind: Kind = .prop;
         pub const pid = id;
         pub const Type = T;
+    };
+}
+
+pub fn BytesPropOf(comptime id: c_int) type {
+    return struct {
+        pub const kind: Kind = .bytes_prop;
+        pub const pid = id;
+        pub const Type = []const u8;
     };
 }
 
@@ -771,13 +1043,21 @@ fn num(comptime T: type, v: anytype) T {
     };
 }
 
-fn toValue(comptime T: type, v: anytype) Value {
+fn toValue(a: std.mem.Allocator, comptime T: type, v: anytype) Value {
     return switch (T) {
         f32 => .{ .f32 = num(f32, v) },
         f64 => .{ .f64 = num(f64, v) },
         i32 => .{ .i32 = @intCast(v) },
         bool => .{ .bool = v },
         []const u8 => .{ .str = v },
+        []const SelRange => .{ .bytes = std.mem.sliceAsBytes(@as([]const SelRange, v)) },
+        []const f32 => .{ .bytes = std.mem.sliceAsBytes(@as([]const f32, v)) },
+        []const Point => .{ .bytes = std.mem.sliceAsBytes(@as([]const Point, v)) },
+        LinearGrad => blk: {
+            const g: LinearGrad = v;
+            const raw: RawLinearGrad = .{ .x0 = g.x0, .y0 = g.y0, .x1 = g.x1, .y1 = g.y1, .s0 = g.s0, .s1 = g.s1, .c0 = dlColor(g.c0), .c1 = dlColor(g.c1) };
+            break :blk .{ .bytes = a.dupe(u8, std.mem.asBytes(&raw)) catch @panic("out of memory") };
+        },
         u32 => .{ .color = @intCast(v) },
         u64 => .{ .resource = @intCast(v) },
         else => .{ .enumeration = @intCast(@backingInt(@as(T, v))) },
@@ -809,6 +1089,7 @@ fn staticHandler(comptime U: type, comptime pay: Pay, comptime value: anytype) H
         .rating => .{ .rating = &Two(L, f64, i32, value, tag).call },
         .index_bool => .{ .index_bool = &Two(L, i32, bool, value, tag).call },
         .range => .{ .range = &Two(L, f32, f32, value, tag).call },
+        .ranges => .{ .ranges = &Two(L, []const SelRange, i32, value, tag).call },
         .move => .{ .move = &Two(L, i32, i32, value, tag).call },
         .key => unreachable,
     };
@@ -920,7 +1201,7 @@ fn applyA11y(r: anytype, e: El, comptime Fields: type, value: anytype) void {
     inline for (@typeInfo(@TypeOf(value)).@"struct".field_names) |name| {
         if (!@hasDecl(Fields, name)) @compileError("no accessibility field '" ++ name ++ "'");
         const D = @field(Fields, name);
-        r.set(e, D.pid, toValue(D.Type, @field(value, name)));
+        r.set(e, D.pid, toValue(r.arena, D.Type, @field(value, name)));
     }
 }
 
@@ -928,7 +1209,8 @@ fn apply(ui: anytype, e: El, comptime D: type, value: anytype) void {
     const U = @TypeOf(ui);
     const r = ui.root();
     switch (D.kind) {
-        .prop => r.set(e, D.pid, toValue(D.Type, value)),
+        .prop => r.set(e, D.pid, toValue(r.arena, D.Type, value)),
+        .bytes_prop => r.set(e, D.pid, .{ .bytes = value }),
         .short => inline for (D.pids) |id| r.set(e, id, .{ .f32 = num(f32, value) }),
         .quad => inline for (D.pids, 0..) |id, i| r.set(e, id, .{ .f32 = num(f32, value[i]) }),
         .a11y => applyA11y(r, e, D.fields, value),
@@ -1163,7 +1445,7 @@ fn Runtime(comptime A: type) type {
             kids: std.ArrayList(*Node) = .empty,
             window: ?Window_ = null,
             echo: c.XtkChangeStamp = zero_stamp,
-            user_events: u32 = 0,
+            user_events: u64 = 0,
             memo: ?MemoKey = null,
             model: ?Model = null,
             focus: ?u64 = null,
@@ -1233,7 +1515,7 @@ fn Runtime(comptime A: type) type {
                 return c.XTK_EVENT_HANDLED;
             }
             if (ev.change.revision > node.echo.revision) node.echo = ev.change;
-            if (ev.cause == c.XTK_EVENT_CAUSE_USER and ev.id < 32) node.user_events |= @as(u32, 1) << @intCast(ev.id);
+            if (ev.cause == c.XTK_EVENT_CAUSE_USER and ev.id < 64) node.user_events |= @as(u64, 1) << @intCast(ev.id);
             for (node.handlers.items) |h| if (h.event == ev.id) {
                 if (h.handler == .key) {
                     const k = ev.payload.u.key;
@@ -1421,13 +1703,13 @@ fn Runtime(comptime A: type) type {
                 if (!c.xtk_txn_set(r.txn, existing(ctrl), id, v.toC(), stamp)) @panic("set failed");
             }
 
-            const Forced = struct { ids: [32 * c.XTK_MIRROR_MAX]c.XtkPropertyId = undefined, len: usize = 0 };
+            const Forced = struct { ids: [64 * c.XTK_MIRROR_MAX]c.XtkPropertyId = undefined, len: usize = 0 };
 
             fn forcedIds(node: *Node) Forced {
                 var f: Forced = .{};
                 var e: u32 = 1;
-                while (e < 32) : (e += 1) {
-                    if (node.user_events & (@as(u32, 1) << @intCast(e)) == 0) continue;
+                while (e < 64) : (e += 1) {
+                    if (node.user_events & (@as(u64, 1) << @intCast(e)) == 0) continue;
                     var out: [c.XTK_MIRROR_MAX]c.XtkPropertyId = undefined;
                     const n = c.xtk_catalog_mirrors(node.ty, e, &out);
                     @memcpy(f.ids[f.len..][0..n], out[0..n]);
@@ -1828,7 +2110,7 @@ pub const Channel = struct {
     }
 
     pub fn setStr(self: *Channel, target: c.XtkCtrl, prop: u32, text: []const u8) bool {
-        return c.xtk_channel_set_string(self.raw, target, prop, text.ptr, @intCast(text.len), zero_stamp);
+        return c.xtk_channel_setstring(self.raw, target, prop, text.ptr, @intCast(text.len), zero_stamp);
     }
 
     pub fn commit(self: *Channel, diag: ?*c.XtkBatchDiag) bool {

@@ -48,7 +48,7 @@ fn patch(ui: anytype, comptime card: bool, caption: []const u8, note: []const u8
 pub fn view(s: *const State, ui: anytype) zx.El {
     const cur: usize = @intCast(std.math.clamp(s.current, 0, 3));
     return zx.column(ui, .{ .gap = 20, .items = .stretch }, .{
-        common.header(ui, "Materials", "System backdrops (Mica, Mica Alt, Acrylic) applied to the real window. These are DWM materials: Fluxent asks for one, then keeps the client area transparent wherever nothing is painted."),
+        common.header(ui, "Materials", "System backdrops (Mica, Mica Alt, Acrylic) applied to the real window. These are DWM materials: FluXent asks for one, then keeps the client area transparent wherever nothing is painted."),
         common.example(ui, "Backdrop", zx.row(ui, .{ .gap = 8, .items = .center, .wrap = .wrap }, .{
             choice(s, ui, 0), choice(s, ui, 1), choice(s, ui, 2), choice(s, ui, 3),
         })),
@@ -60,6 +60,6 @@ pub fn view(s: *const State, ui: anytype) zx.El {
             patch(ui, false, "Bare page", "Nothing paints here - the backdrop is the background."),
             patch(ui, true, "Card", "Cards paint card_bg_default, which hides the material."),
         })),
-        zx.text(ui, "The backdrop belongs to the window, not to elements inside it: anything that paints an opaque background covers it. Requires Windows 11 22H2 (build 22621) or newer; below that Fluxent clamps the backdrop to None. Your choice is written to fluxent-gallery.ini under LOCALAPPDATA and restored on the next run.", .{ .fontsize = 12 }),
+        zx.text(ui, "The backdrop belongs to the window, not to elements inside it: anything that paints an opaque background covers it. Requires Windows 11 22H2 (build 22621) or newer; below that FluXent clamps the backdrop to None. Your choice is written to fluxent-gallery.ini under LOCALAPPDATA and restored on the next run.", .{ .fontsize = 12 }),
     });
 }

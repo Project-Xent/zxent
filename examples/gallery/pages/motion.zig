@@ -59,7 +59,7 @@ pub fn update(s: *State, msg: Msg) void {
         .conn_toggle => s.conn_detail = !s.conn_detail,
         .reduced => |v| {
             s.reduced_override = v;
-            zx.c.flux_set_animations_override(v);
+            zx.c.flux_anim_override(v);
         },
     }
 }
