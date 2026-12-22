@@ -17,6 +17,40 @@ pub const ScrollPos = struct {
     }
 };
 
+pub const PixelFormat = enum(c_int) {
+    bgra8 = c.FLUX_PIXEL_BGRA8,
+    rgba8 = c.FLUX_PIXEL_RGBA8,
+    bgra8_premul = c.FLUX_PIXEL_BGRA8_PREMUL,
+    rgba8_premul = c.FLUX_PIXEL_RGBA8_PREMUL,
+};
+
+fn validPixels(pixels: []const u8, width: u32, height: u32, stride: u32) bool {
+    if (width == 0 or height == 0) return false;
+    const row: u64 = @as(u64, width) * 4;
+    const s: u64 = if (stride == 0) row else stride;
+    if (s < row) return false;
+    const need: u64 = (@as(u64, height) - 1) * s + row;
+    return @as(u64, pixels.len) >= need;
+}
+
+pub fn imageSource(path: [*:0]const u8) u64 {
+    return c.flux_image_respath(path);
+}
+
+pub fn imagePixels(pixels: []const u8, width: u32, height: u32, stride: u32, format: PixelFormat) u64 {
+    if (!validPixels(pixels, width, height, stride)) return 0;
+    return c.flux_image_respixels(pixels.ptr, width, height, stride, @intFromEnum(format));
+}
+
+pub fn imagePixelsUpdate(res: u64, pixels: []const u8, width: u32, height: u32, stride: u32, format: PixelFormat) bool {
+    if (!validPixels(pixels, width, height, stride)) return false;
+    return c.flux_image_resupdate(res, pixels.ptr, width, height, stride, @intFromEnum(format));
+}
+
+pub fn imagePixelsFree(res: u64) void {
+    c.flux_image_resfree(res);
+}
+
 pub const KeyMod = struct {
     pub const none: u32 = c.XTK_KEY_MOD_NONE;
     pub const shift: u32 = c.XTK_KEY_MOD_SHIFT;
@@ -433,7 +467,7 @@ pub const El = struct { id: usize };
 
 pub const Tab = struct { icon: ?[]const u8 = null, label: []const u8 };
 pub const SelectorItem = struct { icon: ?[]const u8 = null, text: []const u8, disabled: bool = false };
-pub const TreeNode = struct { text: []const u8, icon: ?[]const u8 = null, expanded: bool = false, disabled: bool = false, checked: bool = false, children: []const TreeNode = &.{} };
+pub const TreeNode = struct { text: []const u8, icon: ?[]const u8 = null, expanded: bool = false, disabled: bool = false, checked: bool = false, header: bool = false, children: []const TreeNode = &.{} };
 const NavEntry = struct { kind: u32, icon: ?[]const u8 = null, label: ?[]const u8 = null };
 const NavModel = struct { items: []const NavEntry = &.{}, titlebar: u8 = 0, title: ?[]const u8 = null };
 
@@ -601,7 +635,7 @@ const Model = union(enum) {
         const arr = a.alloc(c.XtkTreeNodeDesc, xs.len) catch @panic("out of memory");
         for (xs, arr) |x, *o| {
             const sub_kids = treeDescs(a, x.children);
-            o.* = .{ .text = zstr(a, x.text), .icon = zstr(a, x.icon), .expanded = x.expanded, .disabled = x.disabled, .checked = x.checked, .children = sub_kids.ptr, .child_count = @intCast(sub_kids.len) };
+            o.* = .{ .text = zstr(a, x.text), .icon = zstr(a, x.icon), .expanded = x.expanded, .disabled = x.disabled, .checked = x.checked, .header = x.header, .children = sub_kids.ptr, .child_count = @intCast(sub_kids.len) };
         }
         return arr;
     }
@@ -1217,13 +1251,24 @@ fn apply(ui: anytype, e: El, comptime D: type, value: anytype) void {
         .event => r.hook(e, D.eid, if (comptime isStatic(@TypeOf(value))) staticHandler(U, D.payload, value) else .{ .value = UiOf(U).lift(value) }),
         .key_event => r.hook(e, D.eid, KeyHandler(UiOf(U), D.Event, value)),
         .virtual => {
-            r.set(e, c.XTK_PROP_ITEM_COUNT, .{ .i32 = @intCast(@min(value[0], std.math.maxInt(i32))) });
-            if (comptime value.len == 3) {
-                const ptr = value[1];
+            const info = @typeInfo(@TypeOf(value));
+            if (comptime info != .@"struct") {
+                r.data(e.id).items = .{ .count = 0, .item = itemFn(U, value) };
+            } else if (comptime value.len == 2 and @typeInfo(@TypeOf(value[0])) == .pointer) {
+                const ptr = value[0];
                 const Ctx = std.meta.Child(@TypeOf(ptr));
-                r.data(e.id).items = .{ .count = value[0], .ctx = ptr, .item = itemCtxFn(U, Ctx, value[2]) };
+                r.data(e.id).items = .{ .count = 0, .ctx = ptr, .item = itemCtxFn(U, Ctx, value[1]) };
             } else {
-                r.data(e.id).items = .{ .count = value[0], .item = itemFn(U, value[1]) };
+                if (r.data(e.id).ty != c.XTK_CTRL_TREE) {
+                    r.set(e, c.XTK_PROP_ITEM_COUNT, .{ .i32 = @intCast(@min(value[0], std.math.maxInt(i32))) });
+                }
+                if (comptime value.len == 3) {
+                    const ptr = value[1];
+                    const Ctx = std.meta.Child(@TypeOf(ptr));
+                    r.data(e.id).items = .{ .count = value[0], .ctx = ptr, .item = itemCtxFn(U, Ctx, value[2]) };
+                } else {
+                    r.data(e.id).items = .{ .count = value[0], .item = itemFn(U, value[1]) };
+                }
             }
         },
         .groups => {
@@ -1575,8 +1620,17 @@ fn Runtime(comptime A: type) type {
                 r.ui.kid(.{ .id = id }, head);
             }
 
-            fn realizeItem(r: *Recon, id: usize, it: ItemSrc(A), row_idx: i32, item_idx: i32, span: usize) void {
-                const row = r.ui.el(c.XTK_CTRL_LISTITEM, &c.flux_ctrl_listitem);
+            fn treeFlatCount(xs: []const TreeNode) i32 {
+                var n: i32 = 0;
+                for (xs) |x| {
+                    n += 1;
+                    if (x.expanded and x.children.len > 0) n += treeFlatCount(x.children);
+                }
+                return n;
+            }
+
+            fn realizeItem(r: *Recon, id: usize, is_tree: bool, it: ItemSrc(A), row_idx: i32, item_idx: i32, span: usize) void {
+                const row = if (is_tree) r.ui.el(c.XTK_CTRL_TREEITEM, &c.flux_ctrl_treeitem) else r.ui.el(c.XTK_CTRL_LISTITEM, &c.flux_ctrl_listitem);
                 r.ui.data(row.id).key = @as(usize, @intCast(row_idx)) % span;
                 r.ui.kid(row, it.item(r.ui, it.ctx, @intCast(item_idx)));
                 r.ui.kid(.{ .id = id }, row);
@@ -1585,14 +1639,21 @@ fn Runtime(comptime A: type) type {
             fn realize(r: *Recon, id: usize, window: ?Window_) void {
                 const d = r.ui.data(id);
                 const it = d.items orelse return;
-                const grp = d.groups;
-                const total_items: i32 = if (grp) |g| blk: {
+                const is_tree = d.ty == c.XTK_CTRL_TREE;
+                const grp = if (is_tree) null else d.groups;
+                const total_items: i32 = if (is_tree) (if (d.model) |m| switch (m) {
+                    .tree => |xs| treeFlatCount(xs),
+                    else => 0,
+                } else 0) else if (grp) |g| blk: {
                     const n = groupTotal(g.counts);
                     r.ui.set(.{ .id = id }, c.XTK_PROP_ITEM_COUNT, .{ .i32 = n });
                     break :blk n;
                 } else @intCast(@min(it.count, std.math.maxInt(i32)));
                 const count: i32 = if (grp) |g| total_items + @as(i32, @intCast(g.counts.len)) else total_items;
-                if (count <= 0) return;
+                if (count <= 0) {
+                    r.ui.set(.{ .id = id }, c.XTK_PROP_REALIZED_FIRST, .{ .i32 = 0 });
+                    return;
+                }
                 const rows: i32 = @intFromFloat(@ceil(propF32(d.props.items, c.XTK_PROP_HEIGHT, 600) /
                     propF32(d.props.items, c.XTK_PROP_ITEM_HEIGHT, 40)));
                 const w = window orelse Window_{ .first = 0, .last = rows + 3, .lanes = 1 };
@@ -1615,8 +1676,8 @@ fn Runtime(comptime A: type) type {
                 while (i <= last) : (i += 1) {
                     if (grp) |g| {
                         const at = listRow(g.counts, i);
-                        if (at.item < 0) r.realizeHeader(id, g, at.group) else r.realizeItem(id, it, i, at.item, span);
-                    } else r.realizeItem(id, it, i, i, span);
+                        if (at.item < 0) r.realizeHeader(id, g, at.group) else r.realizeItem(id, false, it, i, at.item, span);
+                    } else r.realizeItem(id, is_tree, it, i, i, span);
                 }
             }
 
