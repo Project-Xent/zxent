@@ -39,12 +39,12 @@ pub fn imageSource(path: [*:0]const u8) u64 {
 
 pub fn imagePixels(pixels: []const u8, width: u32, height: u32, stride: u32, format: PixelFormat) u64 {
     if (!validPixels(pixels, width, height, stride)) return 0;
-    return c.flux_image_respixels(pixels.ptr, width, height, stride, @intFromEnum(format));
+    return c.flux_image_respixels(pixels.ptr, width, height, stride, @backingInt(format));
 }
 
 pub fn imagePixelsUpdate(res: u64, pixels: []const u8, width: u32, height: u32, stride: u32, format: PixelFormat) bool {
     if (!validPixels(pixels, width, height, stride)) return false;
-    return c.flux_image_resupdate(res, pixels.ptr, width, height, stride, @intFromEnum(format));
+    return c.flux_image_resupdate(res, pixels.ptr, width, height, stride, @backingInt(format));
 }
 
 pub fn imagePixelsFree(res: u64) void {
@@ -339,14 +339,15 @@ pub const Value = union(enum) {
     }
 
     fn reset(self: Value, id: u32, ty: u32) Value {
+        const v = c.xtk_prop_default(ty, id, self.toC().kind);
         return switch (self) {
-            .f32 => .{ .f32 = if (id == c.XTK_PROP_WIDTH or id == c.XTK_PROP_HEIGHT) std.math.nan(f32) else 0 },
-            .bool => .{ .bool = if (id == c.XTK_PROP_TAB_STOP) c.xtk_catalog_tabstop(ty) else id == c.XTK_PROP_ENABLED },
-            .i32 => .{ .i32 = if (id == c.XTK_PROP_TAB_INDEX) std.math.maxInt(i32) else 0 },
+            .f32 => .{ .f32 = v.u.f32 },
+            .bool => .{ .bool = v.u.b },
+            .i32 => .{ .i32 = v.u.i32 },
             .f64 => .{ .f64 = 0 },
-            .enumeration => .{ .enumeration = 0 },
+            .enumeration => .{ .enumeration = v.u.u32 },
             .color => .{ .color = 0 },
-            .str => .{ .str = "" },
+            .str => .{ .str = if (v.u.string.len == 0) "" else @as([*]const u8, @ptrCast(v.u.string.data))[0..v.u.string.len] },
             .bytes => .{ .bytes = "" },
             .resource => .{ .resource = 0 },
         };
@@ -425,6 +426,7 @@ pub fn Handler(comptime M: type) type {
         ranges: *const fn ([]const SelRange, i32) M,
         scroll: *const fn (ScrollPos) M,
         move: *const fn (i32, i32) M,
+        date_range: *const fn (i32, i32) M,
         key: *const fn (u32, u32) ?M,
 
         fn text(a: std.mem.Allocator, data: [*c]const u8, len: u32) []const u8 {
@@ -456,6 +458,7 @@ pub fn Handler(comptime M: type) type {
                 .range => |f| f(u.range.start, u.range.end),
                 .ranges => |f| f(sliceRanges(a, u.ranges.data, u.ranges.count), u.ranges.lead),
                 .move => |f| f(u.move.from, u.move.to),
+                .date_range => |f| f(u.window.first, u.window.last),
                 .scroll => |f| f(.{ .x = u.scroll.x, .y = u.scroll.y, .max_x = u.scroll.max_x, .max_y = u.scroll.max_y }),
                 .key => unreachable,
             };
@@ -465,16 +468,42 @@ pub fn Handler(comptime M: type) type {
 
 pub const El = struct { id: usize };
 
-pub const Tab = struct { icon: ?[]const u8 = null, label: []const u8 };
+pub const Tab = struct { icon: ?[]const u8 = null, label: []const u8, closable: bool = true };
+pub const Segment = struct { text: ?[]const u8 = null, icon: ?[]const u8 = null, tip: ?[]const u8 = null, disabled: bool = false };
+
+pub const Density = struct {
+    date: i32,
+    colors: []const u32,
+
+    const max_colors = 10;
+    const Wire = extern struct { date: i32, count: u32, colors: [max_colors]u32 };
+
+    fn encode(a: std.mem.Allocator, xs: []const Density) []const u8 {
+        const out = a.alloc(Wire, xs.len) catch @panic("out of memory");
+        for (xs, out) |x, *o| {
+            const n = @min(x.colors.len, max_colors);
+            o.* = .{ .date = x.date, .count = @intCast(n), .colors = @splat(0) };
+            @memcpy(o.colors[0..n], x.colors[0..n]);
+        }
+        return std.mem.sliceAsBytes(out);
+    }
+};
+
+pub fn NavBadge(comptime Mode: type) type {
+    return struct { mode: Mode = @fromBackingInt(@intCast(0)), value: i32 = 0, icon: ?[]const u8 = null };
+}
+
 pub const SelectorItem = struct { icon: ?[]const u8 = null, text: []const u8, disabled: bool = false };
-pub const TreeNode = struct { text: []const u8, icon: ?[]const u8 = null, expanded: bool = false, disabled: bool = false, checked: bool = false, header: bool = false, children: []const TreeNode = &.{} };
-const NavEntry = struct { kind: u32, icon: ?[]const u8 = null, label: ?[]const u8 = null };
+pub const TreeNode = struct { text: []const u8, icon: ?[]const u8 = null, expanded: bool = false, disabled: bool = false, checked: bool = false, header: bool = false, unrealized: bool = false, children: []const TreeNode = &.{} };
+const NavEntryBadge = struct { mode: u32, value: i32, icon: ?[]const u8 };
+const NavEntry = struct { kind: u32, icon: ?[]const u8 = null, label: ?[]const u8 = null, expanded: bool = false, unrealized: bool = false, badge: ?NavEntryBadge = null };
 const NavModel = struct { items: []const NavEntry = &.{}, titlebar: u8 = 0, title: ?[]const u8 = null };
 
 const Model = union(enum) {
     strings: []const []const u8,
     tabs: []const Tab,
     selector: []const SelectorItem,
+    segments: []const Segment,
     nav: NavModel,
     tree: []const TreeNode,
 
@@ -485,7 +514,7 @@ const Model = union(enum) {
 
     fn eqlTabs(a: []const Tab, b: []const Tab) bool {
         if (a.len != b.len) return false;
-        for (a, b) |x, y| if (!optEql(x.icon, y.icon) or !std.mem.eql(u8, x.label, y.label)) return false;
+        for (a, b) |x, y| if (!optEql(x.icon, y.icon) or !std.mem.eql(u8, x.label, y.label) or x.closable != y.closable) return false;
         return true;
     }
 
@@ -495,9 +524,24 @@ const Model = union(enum) {
         return true;
     }
 
+    fn eqlSegments(a: []const Segment, b: []const Segment) bool {
+        if (a.len != b.len) return false;
+        for (a, b) |x, y| if (!optEql(x.text, y.text) or !optEql(x.icon, y.icon) or !optEql(x.tip, y.tip) or x.disabled != y.disabled) return false;
+        return true;
+    }
+
+    fn eqlBadge(a: ?NavEntryBadge, b: ?NavEntryBadge) bool {
+        const x = a orelse return b == null;
+        const y = b orelse return false;
+        return x.mode == y.mode and x.value == y.value and optEql(x.icon, y.icon);
+    }
+
     fn eqlNav(a: []const NavEntry, b: []const NavEntry) bool {
         if (a.len != b.len) return false;
-        for (a, b) |x, y| if (x.kind != y.kind or !optEql(x.icon, y.icon) or !optEql(x.label, y.label)) return false;
+        for (a, b) |x, y| {
+            if (x.kind != y.kind or !optEql(x.icon, y.icon) or !optEql(x.label, y.label)) return false;
+            if (x.expanded != y.expanded or x.unrealized != y.unrealized or !eqlBadge(x.badge, y.badge)) return false;
+        }
         return true;
     }
 
@@ -506,6 +550,7 @@ const Model = union(enum) {
         for (a, b) |x, y| {
             if (!std.mem.eql(u8, x.text, y.text) or !optEql(x.icon, y.icon)) return false;
             if (x.expanded != y.expanded or x.disabled != y.disabled or x.checked != y.checked) return false;
+            if (x.header != y.header or x.unrealized != y.unrealized) return false;
             if (!eqlTree(x.children, y.children)) return false;
         }
         return true;
@@ -523,6 +568,7 @@ const Model = union(enum) {
             .strings => |x| eqlStrings(x, b.strings),
             .tabs => |x| eqlTabs(x, b.tabs),
             .selector => |x| eqlSelector(x, b.selector),
+            .segments => |x| eqlSegments(x, b.segments),
             .nav => |x| x.titlebar == b.nav.titlebar and optEql(x.title, b.nav.title) and eqlNav(x.items, b.nav.items),
             .tree => |x| eqlTree(x, b.tree),
         };
@@ -533,6 +579,7 @@ const Model = union(enum) {
             .strings => .{ .strings = &.{} },
             .tabs => .{ .tabs = &.{} },
             .selector => .{ .selector = &.{} },
+            .segments => .{ .segments = &.{} },
             .nav => .{ .nav = .{} },
             .tree => .{ .tree = &.{} },
         };
@@ -550,6 +597,8 @@ const Model = union(enum) {
             .expanded = x.expanded,
             .disabled = x.disabled,
             .checked = x.checked,
+            .header = x.header,
+            .unrealized = x.unrealized,
             .children = dupeTree(a, x.children),
         };
         return out;
@@ -564,7 +613,7 @@ const Model = union(enum) {
             },
             .tabs => |xs| {
                 const out = a.alloc(Tab, xs.len) catch @panic("out of memory");
-                for (xs, out) |x, *o| o.* = .{ .icon = dupeOpt(a, x.icon), .label = a.dupe(u8, x.label) catch @panic("out of memory") };
+                for (xs, out) |x, *o| o.* = .{ .icon = dupeOpt(a, x.icon), .label = a.dupe(u8, x.label) catch @panic("out of memory"), .closable = x.closable };
                 return .{ .tabs = out };
             },
             .selector => |xs| {
@@ -572,9 +621,19 @@ const Model = union(enum) {
                 for (xs, out) |x, *o| o.* = .{ .icon = dupeOpt(a, x.icon), .text = a.dupe(u8, x.text) catch @panic("out of memory"), .disabled = x.disabled };
                 return .{ .selector = out };
             },
+            .segments => |xs| {
+                const out = a.alloc(Segment, xs.len) catch @panic("out of memory");
+                for (xs, out) |x, *o| o.* = .{ .text = dupeOpt(a, x.text), .icon = dupeOpt(a, x.icon), .tip = dupeOpt(a, x.tip), .disabled = x.disabled };
+                return .{ .segments = out };
+            },
             .nav => |n| {
                 const out = a.alloc(NavEntry, n.items.len) catch @panic("out of memory");
-                for (n.items, out) |x, *o| o.* = .{ .kind = x.kind, .icon = dupeOpt(a, x.icon), .label = dupeOpt(a, x.label) };
+                for (n.items, out) |x, *o| {
+                    o.* = x;
+                    o.icon = dupeOpt(a, x.icon);
+                    o.label = dupeOpt(a, x.label);
+                    if (o.badge) |*b| b.icon = dupeOpt(a, b.icon);
+                }
                 return .{ .nav = .{ .items = out, .titlebar = n.titlebar, .title = dupeOpt(a, n.title) } };
             },
             .tree => |xs| return .{ .tree = dupeTree(a, xs) },
@@ -614,8 +673,17 @@ const Model = union(enum) {
                 }
                 a.free(xs);
             },
+            .segments => |xs| {
+                for (xs) |x| {
+                    freeOpt(a, x.text);
+                    freeOpt(a, x.icon);
+                    freeOpt(a, x.tip);
+                }
+                a.free(xs);
+            },
             .nav => |n| {
                 for (n.items) |x| {
+                    if (x.badge) |b| freeOpt(a, b.icon);
                     freeOpt(a, x.icon);
                     freeOpt(a, x.label);
                 }
@@ -635,7 +703,16 @@ const Model = union(enum) {
         const arr = a.alloc(c.XtkTreeNodeDesc, xs.len) catch @panic("out of memory");
         for (xs, arr) |x, *o| {
             const sub_kids = treeDescs(a, x.children);
-            o.* = .{ .text = zstr(a, x.text), .icon = zstr(a, x.icon), .expanded = x.expanded, .disabled = x.disabled, .checked = x.checked, .header = x.header, .children = sub_kids.ptr, .child_count = @intCast(sub_kids.len) };
+            o.* = std.mem.zeroes(c.XtkTreeNodeDesc);
+            o.text = zstr(a, x.text);
+            o.icon = zstr(a, x.icon);
+            o.expanded = x.expanded;
+            o.disabled = x.disabled;
+            o.checked = x.checked;
+            o.header = x.header;
+            o.unrealized = x.unrealized;
+            o.children = sub_kids.ptr;
+            o.child_count = @intCast(sub_kids.len);
         }
         return arr;
     }
@@ -649,7 +726,7 @@ const Model = union(enum) {
             },
             .tabs => |xs| {
                 const arr = a.alloc(c.XtkTabDesc, xs.len) catch @panic("out of memory");
-                for (xs, arr) |x, *o| o.* = .{ .icon = zstr(a, x.icon), .label = zstr(a, x.label) };
+                for (xs, arr) |x, *o| o.* = .{ .icon = zstr(a, x.icon), .label = zstr(a, x.label), .not_closable = !x.closable };
                 return c.xtk_txn_settabs(txn, target, arr.ptr, @intCast(arr.len));
             },
             .selector => |xs| {
@@ -657,9 +734,27 @@ const Model = union(enum) {
                 for (xs, arr) |x, *o| o.* = .{ .text = zstr(a, x.text), .icon = zstr(a, x.icon), .disabled = x.disabled };
                 return c.xtk_txn_setselitems(txn, target, arr.ptr, @intCast(arr.len));
             },
+            .segments => |xs| {
+                const arr = a.alloc(c.XtkSegmentedItem, xs.len) catch @panic("out of memory");
+                for (xs, arr) |x, *o| o.* = .{ .text = zstr(a, x.text), .icon = zstr(a, x.icon), .tip = zstr(a, x.tip), .disabled = x.disabled };
+                return c.xtk_txn_setsegitems(txn, target, arr.ptr, @intCast(arr.len));
+            },
             .nav => |n| {
                 const arr = a.alloc(c.XtkNavItemDesc, n.items.len) catch @panic("out of memory");
-                for (n.items, arr) |x, *o| o.* = .{ .kind = @intCast(x.kind), .icon = zstr(a, x.icon), .label = zstr(a, x.label) };
+                for (n.items, arr) |x, *o| {
+                    o.* = std.mem.zeroes(c.XtkNavItemDesc);
+                    o.kind = @intCast(x.kind);
+                    o.icon = zstr(a, x.icon);
+                    o.label = zstr(a, x.label);
+                    o.expanded = x.expanded;
+                    o.unrealized = x.unrealized;
+                    if (x.badge) |b| {
+                        o.has_badge = true;
+                        o.badge_mode = @intCast(b.mode);
+                        o.badge_value = b.value;
+                        o.badge_icon = zstr(a, b.icon);
+                    }
+                }
                 var desc = std.mem.zeroes(c.XtkNavDesc);
                 desc.items = arr.ptr;
                 desc.nitem = @intCast(arr.len);
@@ -823,6 +918,13 @@ fn rebuild(comptime U: type, r: *Ui(UiOf(U).App)) U {
     return if (U == *Ui(UiOf(U).App)) r else .{ .r = r };
 }
 
+pub fn navIndex(v: anytype) c_int {
+    return switch (@typeInfo(@TypeOf(v))) {
+        .@"enum" => @intCast(@backingInt(v)),
+        else => @intCast(v),
+    };
+}
+
 pub fn keyOf(k: anytype) u64 {
     const K = @TypeOf(k);
     return switch (@typeInfo(K)) {
@@ -970,8 +1072,8 @@ fn regionRev(key: u64) u64 {
 }
 
 pub const Kind = enum { prop, bytes_prop, short, quad, a11y, event, key_event, virtual, groups, model, key, focus, children, menu, radio_header, radio_items };
-pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, ranges, scroll, move, key };
-pub const ModelKind = enum { strings, tabs, selector, nav_items, nav_titlebar, nav_title, tree };
+pub const Pay = enum { none, bool, i32, f32, f64, str, query, rating, index_bool, range, ranges, scroll, move, date_range, key };
+pub const ModelKind = enum { strings, tabs, selector, segments, nav_items, nav_titlebar, nav_title, tree };
 
 pub fn PropOf(comptime id: c_int, comptime T: type) type {
     return struct {
@@ -1059,10 +1161,16 @@ pub const RadioItems = struct {
     pub const kind: Kind = .radio_items;
 };
 
+const MenuItemKind = @import("zxent.zig").MenuItemKind;
+
 const MenuItemSchema = struct {
     pub const label = PropOf(c.XTK_PROP_TEXT, []const u8);
     pub const icon = PropOf(c.XTK_PROP_ICON, []const u8);
     pub const enabled = PropOf(c.XTK_PROP_ENABLED, bool);
+    pub const accel = PropOf(c.XTK_PROP_ACCELERATOR_TEXT, []const u8);
+    pub const menukind = PropOf(c.XTK_PROP_MENU_ITEM_KIND, MenuItemKind);
+    pub const groupname = PropOf(c.XTK_PROP_GROUP_NAME, []const u8);
+    pub const checked = PropOf(c.XTK_PROP_CHECKED, bool);
     pub const on_invoke = EventOf(c.XTK_EVENT_INVOKE, .none);
 };
 
@@ -1086,6 +1194,8 @@ fn toValue(a: std.mem.Allocator, comptime T: type, v: anytype) Value {
         []const u8 => .{ .str = v },
         []const SelRange => .{ .bytes = std.mem.sliceAsBytes(@as([]const SelRange, v)) },
         []const f32 => .{ .bytes = std.mem.sliceAsBytes(@as([]const f32, v)) },
+        []const i32 => .{ .bytes = std.mem.sliceAsBytes(@as([]const i32, v)) },
+        []const Density => .{ .bytes = Density.encode(a, v) },
         []const Point => .{ .bytes = std.mem.sliceAsBytes(@as([]const Point, v)) },
         LinearGrad => blk: {
             const g: LinearGrad = v;
@@ -1125,6 +1235,7 @@ fn staticHandler(comptime U: type, comptime pay: Pay, comptime value: anytype) H
         .range => .{ .range = &Two(L, f32, f32, value, tag).call },
         .ranges => .{ .ranges = &Two(L, []const SelRange, i32, value, tag).call },
         .move => .{ .move = &Two(L, i32, i32, value, tag).call },
+        .date_range => .{ .date_range = &Two(L, i32, i32, value, tag).call },
         .key => unreachable,
     };
 }
@@ -1140,7 +1251,7 @@ fn KeyHandler(comptime L: type, comptime Event: type, comptime value: anytype) H
     }
     const W = struct {
         fn call(code: u32, mods: u32) ?L.App.Msg {
-            const ev: Event = .{ .code = @enumFromInt(@as(c_int, @intCast(code))), .mods = mods };
+            const ev: Event = .{ .code = @fromBackingInt(@intCast(@as(c_int, @intCast(code)))), .mods = mods };
             const res = value(ev);
             return if (@typeInfo(@TypeOf(res)) == .optional) (if (res) |m| L.lift(m) else null) else L.lift(res);
         }
@@ -1209,7 +1320,14 @@ fn attach(r: anytype, e: El, list: anytype) void {
 
 fn navEntries(r: anytype, items: anytype) []const NavEntry {
     const out = r.arena.alloc(NavEntry, items.len) catch @panic("out of memory");
-    for (items, out) |it, *o| o.* = .{ .kind = @intCast(@backingInt(it.kind)), .icon = it.icon, .label = it.label };
+    for (items, out) |it, *o| o.* = .{
+        .kind = @intCast(@backingInt(it.kind)),
+        .icon = it.icon,
+        .label = it.label,
+        .expanded = it.expanded,
+        .unrealized = it.unrealized,
+        .badge = if (it.badge) |b| .{ .mode = @intCast(@backingInt(b.mode)), .value = b.value, .icon = b.icon } else null,
+    };
     return out;
 }
 
@@ -1223,6 +1341,7 @@ fn setModel(r: anytype, e: El, comptime D: type, value: anytype) void {
         .strings => .{ .strings = @as([]const D.Item, value) },
         .tabs => .{ .tabs = @as([]const D.Item, value) },
         .selector => .{ .selector = @as([]const D.Item, value) },
+        .segments => .{ .segments = @as([]const D.Item, value) },
         .nav_items => .{ .nav = .{ .items = navEntries(r, @as([]const D.Item, value)), .titlebar = nav.titlebar, .title = nav.title } },
         .nav_titlebar => .{ .nav = .{ .items = nav.items, .titlebar = @intCast(@backingInt(value)), .title = nav.title } },
         .nav_title => .{ .nav = .{ .items = nav.items, .titlebar = nav.titlebar, .title = value } },
@@ -1240,6 +1359,11 @@ fn applyA11y(r: anytype, e: El, comptime Fields: type, value: anytype) void {
 }
 
 fn apply(ui: anytype, e: El, comptime D: type, value: anytype) void {
+    switch (@typeInfo(@TypeOf(value))) {
+        .null => return,
+        .optional => return if (value) |v| apply(ui, e, D, v),
+        else => {},
+    }
     const U = @TypeOf(ui);
     const r = ui.root();
     switch (D.kind) {

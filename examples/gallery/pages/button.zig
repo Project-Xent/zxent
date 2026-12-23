@@ -3,17 +3,23 @@ const common = @import("../common.zig");
 
 pub const State = struct {
     clicks: i32 = 0,
+    presses: i32 = 0,
+    hovers: i32 = 0,
     disabled: bool = false,
 };
 
 pub const Msg = union(enum) {
     click,
+    press,
+    hover,
     disable: bool,
 };
 
 pub fn update(s: *State, msg: Msg) void {
     switch (msg) {
         .click => s.clicks += 1,
+        .press => s.presses += 1,
+        .hover => s.hovers += 1,
         .disable => |v| s.disabled = v,
     }
 }
@@ -40,5 +46,9 @@ pub fn view(s: *const State, ui: anytype) zx.El {
                 zx.iconbutton(ui, .{ .icon = "Mail", .a11y = .{ .name = "Mail" } }),
             }),
         })),
+        common.example(ui, "ClickMode Press / Hover.", common.demo(ui, .{
+            zx.button(ui, "Press mode", .{ .clickmode = .press, .on_invoke = .press }),
+            zx.button(ui, "Hover mode", .{ .clickmode = .hover, .on_invoke = .hover }),
+        }, ui.fmt("Press: {d} | Hover: {d}", .{ s.presses, s.hovers }))),
     });
 }

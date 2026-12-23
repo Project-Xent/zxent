@@ -12,7 +12,7 @@ fn tile(ui: anytype, icon: []const u8, title: []const u8, body: []const u8) zx.E
 pub fn view(ui: anytype) zx.El {
     return zx.column(ui, .{ .gap = 20, .items = .stretch }, .{
         common.header(ui, "FluXent Gallery", "WinUI 3-style controls driven from Zig — every page is a view function over one model."),
-        zx.infobar(ui, "Welcome", .{ .message = "Pick a control in the navigation pane; everything you see is reconciled per frame.", .severity = .success }),
+        zx.infobar(ui, "Welcome", .{ .message = "Pick a control in the navigation pane; everything you see is reconciled per frame.", .severity = .success }, .{}),
         zx.row(ui, .{ .gap = 12, .items = .stretch, .fill = true }, .{
             tile(ui, "Send", "Elm loop", "Controls post messages; update() evolves the model; view() rebuilds."),
             tile(ui, "Sync", "Keyed diff", "The reconciler diffs the element tree and patches retained controls."),

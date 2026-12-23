@@ -175,5 +175,12 @@ pub fn view(s: *const State, ui: anytype) zx.El {
             .names = &contact_names,
             .items = .{ 0, contactRow },
         }, .{})),
+        common.example(ui, "Multi-select without check boxes (NoMultiCheckBox).", zx.list(ui, .{
+            .h = 160,
+            .itemh = 36,
+            .mode = .multiple,
+            .multicheck = false,
+            .items = .{ 6, listRow },
+        }, .{})),
     });
 }

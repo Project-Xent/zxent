@@ -50,6 +50,7 @@ const Gallery = struct {
 
     fn go(self: *Gallery, page: Page) void {
         if (page == self.page) return;
+        if (self.page == .textbox) pages.textbox.leave(&self.states.textbox);
         self.prev = self.page;
         self.page = page;
     }

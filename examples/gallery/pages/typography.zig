@@ -57,5 +57,9 @@ pub fn view(_: *const State, ui: anytype) zx.El {
             zx.text(ui, "When vertical space is limited, setting max_lines to 2 with word_ellipsis truncates overflowing prose neatly at a word boundary without clipping stacked glyphs or descenders.", .{ .fontsize = 14, .textwrap = true, .maxlines = 2, .trim = .word_ellipsis }),
             zx.text(ui, "Selectable paragraph:\nDrag with the mouse or use Shift+Arrow keys and Ctrl+C to copy across multiple lines.", .{ .fontsize = 14, .textwrap = true, .selectable = true }),
         })),
+        common.example(ui, "Font style and decorations.", common.card(ui, .{ .gap = 8 }, .{
+            zx.text(ui, "Italic underlined sample", .{ .fontsize = 16, .fontstyle = .italic, .decorations = 1 }),
+            zx.text(ui, "Strikethrough sample", .{ .fontsize = 16, .decorations = 2 }),
+        })),
     });
 }

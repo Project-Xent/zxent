@@ -14,12 +14,21 @@ pub const State = struct {
     name: common.Str = .{},
     password: common.Str = .{},
     notes: common.Str = .{},
+    sel_text: ?common.Str = null,
+    sel_start: i32 = 0,
+    sel_length: i32 = 0,
+    pastes: i32 = 0,
+    sel_push: u32 = 0,
 };
 
 pub const Msg = union(enum) {
     name: []const u8,
     password: []const u8,
     notes: []const u8,
+    sel_text: []const u8,
+    sel: struct { f32, f32 },
+    sel_five,
+    paste: []const u8,
 };
 
 pub fn update(s: *State, msg: Msg) void {
@@ -27,7 +36,29 @@ pub fn update(s: *State, msg: Msg) void {
         .name => |t| s.name.set(t),
         .password => |t| s.password.set(t),
         .notes => |t| s.notes.set(t),
+        .sel_text => |t| {
+            if (s.sel_text == null) s.sel_text = .{};
+            s.sel_text.?.set(t);
+        },
+        .sel => |r| {
+            s.sel_start = @trunc(r[0]);
+            s.sel_length = @trunc(r[1]);
+        },
+        .sel_five => {
+            s.sel_start = 0;
+            s.sel_length = 5;
+            s.sel_push += 1;
+        },
+        .paste => s.pastes += 1,
     }
+}
+
+pub fn leave(s: *State) void {
+    s.sel_push = 0;
+}
+
+fn runes(text: []const u8) usize {
+    return std.unicode.utf8CountCodepoints(text) catch text.len;
 }
 
 fn countLines(text: []const u8) usize {
@@ -37,8 +68,9 @@ fn countLines(text: []const u8) usize {
 
 pub fn view(s: *const State, ui: anytype) zx.El {
     const name = s.name.get();
-    const chars = s.password.get().len;
+    const chars = runes(s.password.get());
     const notes = s.notes.get();
+    const nchars = runes(notes);
     const nlines = countLines(notes);
     return zx.column(ui, .{ .gap = 20, .items = .stretch }, .{
         common.header(ui, "TextBox", "A TextBox posts its content on every edit; the model decides what to keep."),
@@ -57,8 +89,8 @@ pub fn view(s: *const State, ui: anytype) zx.El {
                 .on_change = .notes,
             }),
         }, ui.fmt("{d} character{s}, {d} line{s}", .{
-            notes.len,
-            if (notes.len == 1) "" else "s",
+            nchars,
+            if (nchars == 1) "" else "s",
             nlines,
             if (nlines == 1) "" else "s",
         }))),
@@ -71,5 +103,20 @@ pub fn view(s: *const State, ui: anytype) zx.El {
                 .readonly = true,
             }),
         }, "Scrollable read-only log")),
+        common.example(ui, "Controlled selection and paste notification.", common.demo(ui, .{
+            zx.column(ui, .{ .gap = 8, .items = .start }, .{
+                zx.textbox(ui, "Select or paste here", .{
+                    .w = 340,
+                    .text = if (s.sel_text) |t| t.get() else "Hello Xent TextBox",
+                    .focus = if (s.sel_push > 0) s.sel_push else null,
+                    .selstart = s.sel_start,
+                    .sellength = s.sel_length,
+                    .on_change = .sel_text,
+                    .on_selection = .sel,
+                    .on_paste = .paste,
+                }),
+                zx.button(ui, "Select first 5", .{ .on_invoke = .sel_five }),
+            }),
+        }, ui.fmt("Selection: {d}, {d} | Pastes: {d}", .{ s.sel_start, s.sel_length, s.pastes }))),
     });
 }

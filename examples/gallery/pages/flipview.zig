@@ -5,15 +5,21 @@ const titles = [_][]const u8{ "Sunrise", "Forest", "Ocean", "Dunes", "Aurora" };
 
 pub const State = struct {
     page: i32 = 0,
+    wrap: i32 = 0,
+    endless: i32 = 0,
 };
 
 pub const Msg = union(enum) {
     select: i32,
+    wrap: i32,
+    endless: i32,
 };
 
 pub fn update(s: *State, msg: Msg) void {
     switch (msg) {
         .select => |i| s.page = i,
+        .wrap => |i| s.wrap = i,
+        .endless => |i| s.endless = i,
     }
 }
 
@@ -37,5 +43,11 @@ pub fn view(s: *const State, ui: anytype) zx.El {
             }),
             zx.pips(ui, .{ .nitem = 5, .sel = s.page, .nav = .on_hover, .on_select = .select }),
         })),
+        common.example(ui, "PipsPager with Wrap, PreviousButton=Visible, NextButton=OnHover.", common.demo(ui, .{
+            zx.pips(ui, .{ .nitem = 5, .sel = s.wrap, .wrap = .wrap, .prevvis = .visible, .nextvis = .on_hover, .on_select = .wrap }),
+        }, ui.fmt("Page {d} of 5", .{s.wrap + 1}))),
+        common.example(ui, "PipsPager without a known page count: a negative count keeps adding pages.", common.demo(ui, .{
+            zx.pips(ui, .{ .nitem = -1, .sel = s.endless, .prevvis = .visible, .nextvis = .visible, .on_select = .endless }),
+        }, ui.fmt("Page {d}", .{s.endless + 1}))),
     });
 }

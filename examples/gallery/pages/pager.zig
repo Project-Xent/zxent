@@ -3,15 +3,21 @@ const common = @import("../common.zig");
 
 pub const State = struct {
     page: i32 = 0,
+    number: i32 = 0,
+    combo: i32 = 0,
 };
 
 pub const Msg = union(enum) {
     select: i32,
+    number: i32,
+    combo: i32,
 };
 
 pub fn update(s: *State, msg: Msg) void {
     switch (msg) {
         .select => |i| s.page = i,
+        .number => |i| s.number = i,
+        .combo => |i| s.combo = i,
     }
 }
 
@@ -31,15 +37,15 @@ pub fn view(s: *const State, ui: anytype) zx.El {
         })),
         common.example(ui, "NumberBox display.", zx.pager(ui, .{
             .nitem = 32,
-            .sel = s.page,
+            .sel = s.number,
             .display = .number_box,
-            .on_select = .select,
+            .on_select = .number,
         })),
         common.example(ui, "ComboBox display.", zx.pager(ui, .{
             .nitem = 32,
-            .sel = s.page,
+            .sel = s.combo,
             .display = .combo_box,
-            .on_select = .select,
+            .on_select = .combo,
         })),
     });
 }

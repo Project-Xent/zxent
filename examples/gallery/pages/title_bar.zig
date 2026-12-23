@@ -4,17 +4,20 @@ const common = @import("../common.zig");
 pub const State = struct {
     back: i32 = 0,
     pane: i32 = 0,
+    slots: bool = false,
 };
 
 pub const Msg = union(enum) {
     back,
     pane,
+    slots,
 };
 
 pub fn update(s: *State, msg: Msg) void {
     switch (msg) {
         .back => s.back += 1,
         .pane => s.pane += 1,
+        .slots => s.slots = !s.slots,
     }
 }
 
@@ -23,7 +26,7 @@ fn slotsDemo(ui: anytype, visible: bool) zx.El {
         zx.text(ui, "Left header", .{ .fontsize = 12 }),
     }) else null;
     const content: ?zx.El = if (visible) zx.navslot(ui, .{ .key = "content", .titleslot = .content }, .{
-        zx.button(ui, "Remove slots", .{ .on_invoke = .pane }),
+        zx.button(ui, "Remove slots", .{ .on_invoke = .slots }),
     }) else null;
     const right: ?zx.El = if (visible) zx.navslot(ui, .{ .key = "right-header", .titleslot = .right_header }, .{
         zx.text(ui, "Right header", .{ .fontsize = 12 }),
@@ -45,8 +48,8 @@ pub fn view(s: *const State, ui: anytype) zx.El {
             }, .{}),
         })),
         common.example(ui, "Content, left header, and right header", zx.column(ui, .{ .gap = 8, .items = .stretch }, .{
-            zx.button(ui, "Toggle title bar slots", .{ .on_invoke = .pane }),
-            slotsDemo(ui, (s.pane & 1) != 0),
+            zx.button(ui, "Toggle title bar slots", .{ .on_invoke = .slots }),
+            slotsDemo(ui, s.slots),
         })),
         common.example(ui, "Button events.", common.card(ui, .{}, .{
             zx.text(ui, ui.fmt("Back clicks: {d}.  Pane-toggle clicks: {d}.", .{ s.back, s.pane }), .{ .fontsize = 13 }),

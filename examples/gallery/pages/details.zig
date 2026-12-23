@@ -35,16 +35,37 @@ pub const State = struct {
     scroll_x: f32 = 0,
     ctx_act: ?u8 = null,
     ctx_row: usize = 0,
+    hidden: [cols]bool = @splat(false),
 };
 
 pub const Msg = union(enum) {
     sort: usize,
     resize: struct { usize, f32 },
     fit: usize,
+    fit_all,
+    toggle_col: usize,
     reorder: struct { usize, i32 },
     scroll: f32,
     ctx: struct { u8, usize },
 };
+
+const Columns = struct {
+    items: [cols]usize = undefined,
+    len: usize = 0,
+
+    fn slice(self: *const Columns) []const usize {
+        return self.items[0..self.len];
+    }
+};
+
+fn visible(s: *const State) Columns {
+    var out: Columns = .{};
+    for (s.order) |col| if (!s.hidden[col]) {
+        out.items[out.len] = col;
+        out.len += 1;
+    };
+    return out;
+}
 
 fn fitWidth(col: usize) f32 {
     var longest = headers[col].len;
@@ -60,12 +81,16 @@ pub fn update(s: *State, msg: Msg) void {
         },
         .resize => |p| s.widths[p[0]] = p[1],
         .fit => |col| s.widths[col] = fitWidth(col),
+        .fit_all => for (visible(s).slice()) |col| {
+            s.widths[col] = fitWidth(col);
+        },
+        .toggle_col => |col| s.hidden[col] = !s.hidden[col],
         .reorder => |p| {
             const col = p[0];
-            const to_i = p[1];
+            const vis = visible(s);
             const from = std.mem.indexOfScalar(usize, &s.order, col) orelse return;
-            if (to_i < 0 or to_i >= cols) return;
-            const to: usize = @intCast(to_i);
+            if (p[1] < 0 or p[1] >= vis.len) return;
+            const to = std.mem.indexOfScalar(usize, &s.order, vis.items[@intCast(p[1])]) orelse return;
             const step: isize = if (to > from) 1 else -1;
             var i: isize = @intCast(from);
             while (i != @as(isize, @intCast(to))) : (i += step) {
@@ -106,8 +131,15 @@ const Env = struct {
     rows: [data.len]usize,
 };
 
+fn alignOf(col: usize) zx.TextAlign {
+    return if (col == 3) .right else .left;
+}
+
 fn Col(comptime col: usize) type {
     return struct {
+        fn toggle(_: bool) Msg {
+            return .{ .toggle_col = col };
+        }
         fn resize(w: f32) Msg {
             return .{ .resize = .{ col, w } };
         }
@@ -122,6 +154,9 @@ fn column(ui: anytype, s: *const State, col: usize) zx.El {
     return switch (col) {
         inline 0, 1, 2, 3 => |c| zx.colitem(ui, headers[c], .{
             .w = s.widths[c],
+            .minw = 80,
+            .maxw = 480,
+            .textalign = alignOf(c),
             .sort = dir,
             .on_invoke = Msg{ .sort = c },
             .on_resize = Col(c).resize,
@@ -136,17 +171,49 @@ fn onScroll(p: zx.ScrollPos) Msg {
     return .{ .scroll = p.x };
 }
 
+fn columnItem(ui: anytype, s: *const State, comptime col: usize) zx.El {
+    return zx.menuitem(ui, headers[col], .{
+        .menukind = .toggle,
+        .checked = !s.hidden[col],
+        .on_invoke = Msg{ .toggle_col = col },
+    }, .{});
+}
+
+fn columnMenu(ui: anytype, s: *const State) zx.El {
+    return zx.menufly(ui, .{}, .{
+        columnItem(ui, s, 1),
+        columnItem(ui, s, 2),
+        columnItem(ui, s, 3),
+        zx.menusep(ui),
+        zx.menuitem(ui, "Size all columns to fit", .{ .icon = "AutoEnhanceOn", .on_invoke = .fit_all }, .{}),
+    });
+}
+
+fn columnBox(ui: anytype, s: *const State, comptime col: usize) zx.El {
+    return zx.checkbox(ui, headers[col], .{ .checked = !s.hidden[col], .on_change = Col(col).toggle });
+}
+
+fn toolbar(ui: anytype, s: *const State) zx.El {
+    return zx.row(ui, .{ .gap = 12, .items = .center, .wrap = .wrap }, .{
+        columnBox(ui, s, 1),
+        columnBox(ui, s, 2),
+        columnBox(ui, s, 3),
+        zx.button(ui, "Size all to fit", .{ .on_invoke = .fit_all }),
+    });
+}
+
 fn detailsRow(ui: anytype, env: *const Env, index: usize) zx.El {
     const row_idx = env.rows[index];
     var kids: [cols]zx.El = undefined;
-    for (0..cols) |i| {
-        const col = env.s.order[i];
+    const vis = visible(env.s);
+    for (vis.slice(), 0..) |col, i| {
         kids[i] = zx.text(ui, data[row_idx].cells[col], .{
-            .w = env.s.widths[col] - cell_pad,
-            .ml = cell_pad,
+            .w = env.s.widths[col] - 2 * cell_pad,
+            .mx = cell_pad,
+            .textalign = alignOf(col),
             .fontsize = @as(f32, if (col > 0) 12 else 14),
             .textwrap = false,
-            .trim = .char,
+            .trim = .char_ellipsis,
         });
     }
     return zx.row(ui, .{
@@ -157,7 +224,7 @@ fn detailsRow(ui: anytype, env: *const Env, index: usize) zx.El {
             zx.sep,
             .{ .label = "Properties", .icon = "Info", .on_invoke = Msg{ .ctx = .{ 2, row_idx } } },
         },
-    }, &kids);
+    }, kids[0..vis.len]);
 }
 
 pub fn view(s: *const State, ui: anytype) zx.El {
@@ -165,8 +232,8 @@ pub fn view(s: *const State, ui: anytype) zx.El {
     env.* = .{ .s = s, .rows = sortedRows(s) };
     var hdr_kids: [cols]zx.El = undefined;
     var total_w: f32 = 0;
-    for (0..cols) |i| {
-        const col = s.order[i];
+    const vis = visible(s);
+    for (vis.slice(), 0..) |col, i| {
         hdr_kids[i] = column(ui, s, col);
         total_w += s.widths[col];
     }
@@ -175,7 +242,8 @@ pub fn view(s: *const State, ui: anytype) zx.El {
         .mr = 12,
         .x = s.scroll_x,
         .on_scroll = onScroll,
-    }, &hdr_kids);
+        .popup = columnMenu(ui, s),
+    }, hdr_kids[0..vis.len]);
     const list_view = zx.list(ui, .{
         .h = 380,
         .itemh = 36,
@@ -185,24 +253,26 @@ pub fn view(s: *const State, ui: anytype) zx.El {
         .on_scroll = onScroll,
         .items = .{ data.len, env, detailsRow },
     }, .{});
-    const table = zx.card(ui, .{
-        .items = .stretch,
-        .context_menu = .{
-            .{ .label = "Reset sort", .icon = "Sort", .on_invoke = Msg{ .sort = 0 } },
-            .{ .label = "Fit first column", .icon = "AutoEnhanceOn", .on_invoke = Msg{ .fit = 0 } },
-        },
-    }, .{zx.column(ui, .{ .items = .stretch }, .{ header, list_view })});
+    const table = zx.column(ui, .{ .items = .stretch }, .{ header, list_view });
     const status = if (s.ctx_act) |act| blk: {
         const label = switch (act) {
-            0 => "Open item",
-            1 => "Copy name",
+            0 => "Open",
+            1 => "Copy",
             else => "Properties",
         };
         break :blk ui.fmt("Scroll X: {d:.0} px | Context menu: {s} \"{s}\"", .{ s.scroll_x, label, data[s.ctx_row].cells[0] });
-    } else ui.fmt("Scroll X: {d:.0} px | Right-click any row for ContextFlyout", .{s.scroll_x});
+    } else ui.fmt("Scroll X: {d:.0} px | Right-click header to toggle columns, Tab to splitter or Alt+Left/Right to reorder", .{s.scroll_x});
     return zx.column(ui, .{ .gap = 20, .items = .stretch }, .{
         common.header(ui, "Details header", "File Explorer's column header over a virtualized list, horizontally synced."),
-        common.example(ui, "Click a header to sort, drag/Shift+wheel to scroll header & list together, right-click any row.", zx.column(ui, .{ .gap = 8, .items = .stretch }, .{
+        common.example(ui, "Click to sort, drag/double-click/keyboard splitter to resize, drag or Alt+Left/Right to reorder.", zx.column(ui, .{
+            .gap = 8,
+            .items = .stretch,
+            .context_menu = .{
+                .{ .label = "Reset sort", .icon = "Sort", .on_invoke = Msg{ .sort = 0 } },
+                .{ .label = "Size all to fit", .icon = "AutoEnhanceOn", .on_invoke = .fit_all },
+            },
+        }, .{
+            toolbar(ui, s),
             table,
             zx.text(ui, status, .{ .fontsize = 12 }),
         })),

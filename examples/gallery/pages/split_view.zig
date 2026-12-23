@@ -11,6 +11,8 @@ pub const State = struct {
     open_len: f32 = 256,
     compact_len: f32 = 48,
     nav: i32 = -1,
+    scrim: bool = false,
+    events: i32 = 0,
 };
 
 pub const Msg = union(enum) {
@@ -21,6 +23,8 @@ pub const Msg = union(enum) {
     open_len: f32,
     compact_len: f32,
     nav: i32,
+    scrim: bool,
+    event,
 };
 
 pub fn update(s: *State, msg: Msg) void {
@@ -32,6 +36,8 @@ pub fn update(s: *State, msg: Msg) void {
         .open_len => |v| s.open_len = v,
         .compact_len => |v| s.compact_len = v,
         .nav => |i| s.nav = i,
+        .scrim => |v| s.scrim = v,
+        .event => s.events += 1,
     }
 }
 
@@ -64,13 +70,12 @@ fn option(ui: anytype, header: []const u8, control: zx.El) zx.El {
 fn options(s: *const State, ui: anytype) zx.El {
     return zx.column(ui, .{ .gap = 12, .items = .start }, .{
         zx.button(ui, "IsPaneOpen", .{ .style = if (s.open) zx.ButtonStyle.accent else zx.ButtonStyle.standard, .on_invoke = .toggle }),
-        option(ui, "Placement", zx.row(ui, .{ .gap = 12, .items = .center }, .{
-            zx.toggleswitch(ui, .{ .checked = s.right, .on_change = .place }),
-            zx.text(ui, if (s.right) "Right" else "Left", .{}),
-        })),
+        zx.toggleswitch(ui, .{ .checked = s.right, .header = "Placement", .oncontent = "Right", .offcontent = "Left", .on_change = .place }),
         option(ui, "DisplayMode", zx.combo(ui, "", .{ .w = 196, .items = &split_modes, .sel = s.mode, .on_select = .mode })),
         option(ui, "OpenPaneLength", zx.slider(ui, .{ .w = 196, .min = 128, .max = 500, .value = s.open_len, .step = 8, .on_change = .open_len })),
         option(ui, "CompactPaneLength", zx.slider(ui, .{ .w = 196, .min = 24, .max = 128, .value = s.compact_len, .step = 8, .on_change = .compact_len })),
+        zx.checkbox(ui, "LightDismissOverlayMode: On", .{ .checked = s.scrim, .on_change = .scrim }),
+        zx.text(ui, ui.fmt("Pane events: {d}", .{s.events}), .{ .fontsize = 13 }),
     });
 }
 
@@ -87,6 +92,11 @@ pub fn view(s: *const State, ui: anytype) zx.El {
                 .placement = if (s.right) zx.SplitViewPanePlacement.right else zx.SplitViewPanePlacement.left,
                 .openlen = s.open_len,
                 .compactlen = s.compact_len,
+                .overlaymode = if (s.scrim) zx.LightDismissOverlay.on else zx.LightDismissOverlay.auto,
+                .on_opening = .event,
+                .on_opened = .event,
+                .on_closing = .event,
+                .on_closed = .event,
             }, .{
                 zx.splitbody(ui, .{}, .{content(s, ui)}),
                 zx.splitpane(ui, .{}, .{pane(s, ui)}),

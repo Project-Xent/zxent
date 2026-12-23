@@ -8,6 +8,9 @@ pub const State = struct {
     vert: f32 = 40,
     lo: f32 = 30,
     hi: f32 = 70,
+    reversed: f32 = 30,
+    drags: i32 = 0,
+    dragging: bool = false,
 };
 
 pub const Msg = union(enum) {
@@ -16,6 +19,9 @@ pub const Msg = union(enum) {
     tick: f32,
     vert: f32,
     range: struct { f32, f32 },
+    reversed: f32,
+    drag_start: i32,
+    drag_end: i32,
 };
 
 pub fn update(s: *State, msg: Msg) void {
@@ -27,6 +33,12 @@ pub fn update(s: *State, msg: Msg) void {
         .range => |r| {
             s.lo = r[0];
             s.hi = r[1];
+        },
+        .reversed => |v| s.reversed = v,
+        .drag_start => s.dragging = true,
+        .drag_end => {
+            s.dragging = false;
+            s.drags += 1;
         },
     }
 }
@@ -47,7 +59,10 @@ pub fn view(s: *const State, ui: anytype) zx.El {
             zx.slider(ui, .{ .h = 180, .value = s.vert, .dir = .column, .tick = 20, .tickplace = .outside, .on_change = .vert }),
         }, ui.fmt("{d:.0}", .{s.vert}))),
         common.example(ui, "A range Slider: two thumbs that cannot cross, each reachable with Tab.", common.demo(ui, .{
-            zx.slider(ui, .{ .w = 300, .range = true, .rangestart = s.lo, .rangeend = s.hi, .tick = 10, .tickplace = .outside, .on_range = .range }),
-        }, ui.fmt("{d:.0} - {d:.0}", .{ s.lo, s.hi }))),
+            zx.slider(ui, .{ .w = 300, .range = true, .rangestart = s.lo, .rangeend = s.hi, .tick = 10, .tickplace = .outside, .on_range = .range, .on_thumbstart = .drag_start, .on_thumbend = .drag_end }),
+        }, ui.fmt("{d:.0} - {d:.0} | drags: {d}{s}", .{ s.lo, s.hi, s.drags, if (s.dragging) " (dragging)" else "" }))),
+        common.example(ui, "A reversed Slider with a Header and no thumb tooltip.", common.demo(ui, .{
+            zx.slider(ui, .{ .w = 300, .value = s.reversed, .reversed = true, .thumbtip = false, .header = "Volume", .on_change = .reversed }),
+        }, ui.fmt("{d:.0}", .{s.reversed}))),
     });
 }

@@ -4,6 +4,12 @@ const common = @import("../common.zig");
 
 const max_tabs = 8;
 
+const compact_tabs = [_]zx.Tab{
+    .{ .icon = "Pin", .label = "Pinned", .closable = false },
+    .{ .icon = "Document", .label = "Alpha" },
+    .{ .icon = "Document", .label = "Beta" },
+};
+
 pub const State = struct {
     ids: [max_tabs]i32 = .{ 1, 2, 3, 0, 0, 0, 0, 0 },
     count: usize = 3,
@@ -87,5 +93,13 @@ pub fn view(s: *const State, ui: anytype) zx.El {
             .on_move = .move,
             .on_invoke = .add,
         }, .{content})),
+        common.example(ui, "Compact width mode, OnHover close buttons, non-closable first tab, reorder disabled.", zx.tabs(ui, .{
+            .h = 160,
+            .items = &compact_tabs,
+            .sel = 0,
+            .widthmode = .compact,
+            .closeoverlay = .on_hover,
+            .reorder = false,
+        }, .{zx.column(ui, .{ .p = 12 }, .{zx.text(ui, "Compact + OnHover close + Pinned tab", .{})})})),
     });
 }

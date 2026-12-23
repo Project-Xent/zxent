@@ -13,11 +13,13 @@ pub const State = struct {
     text: common.Str = .{},
     query: common.Str = .{},
     submitted: bool = false,
+    open: bool = false,
 };
 
 pub const Msg = union(enum) {
     text: []const u8,
     query: struct { []const u8, i32 },
+    open: bool,
 };
 
 pub fn update(s: *State, msg: Msg) void {
@@ -27,6 +29,7 @@ pub fn update(s: *State, msg: Msg) void {
             s.query.set(q[0]);
             s.submitted = true;
         },
+        .open => |v| s.open = v,
     }
 }
 
@@ -54,10 +57,14 @@ pub fn view(s: *const State, ui: anytype) zx.El {
                 .text = s.text.get(),
                 .items = filter(ui, s.text.get()),
                 .icon = "Search",
+                .maxlist = 200,
+                .open = s.open,
+                .on_open = .open,
                 .on_change = .text,
                 .on_query = .query,
             }),
             zx.text(ui, status, .{ .fontsize = 13 }),
+            zx.text(ui, ui.fmt("List open: {}", .{s.open}), .{ .fontsize = 13 }),
         })),
     });
 }

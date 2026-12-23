@@ -4,18 +4,29 @@ const common = @import("../common.zig");
 pub const State = struct {
     v: f64 = 200.0,
     h: f64 = 0.0,
+    done: i32 = 0,
 };
 
 pub const Msg = union(enum) {
     v: f64,
     h: f64,
+    scroll_done,
 };
 
 pub fn update(s: *State, msg: Msg) void {
     switch (msg) {
         .v => |x| s.v = x,
         .h => |x| s.h = x,
+        .scroll_done => s.done += 1,
     }
+}
+
+fn wideContent(ui: anytype, label: []const u8) zx.El {
+    return zx.card(ui, .{ .w = 600, .h = 400, .p = 12 }, .{zx.text(ui, label, .{})});
+}
+
+fn scrolled(_: zx.ScrollPos) Msg {
+    return .scroll_done;
 }
 
 pub fn view(s: *const State, ui: anytype) zx.El {
@@ -39,5 +50,24 @@ pub fn view(s: *const State, ui: anytype) zx.El {
         common.example(ui, "A disabled ScrollBar.", common.demo(ui, .{
             zx.scrollbar(ui, .{ .h = 200, .max = 1000, .value = 300, .viewport = 200, .enabled = false }),
         }, null)),
+        common.example(ui, "ScrollViewer: visible horizontal bar, hidden vertical bar with VerticalAnchorRatio=1 (left) vs VerticalScrollMode=Disabled (right).", common.demo(ui, .{
+            zx.row(ui, .{ .gap = 16 }, .{
+                zx.scroll(ui, .{
+                    .w = 260,
+                    .h = 160,
+                    .a11y = .{ .id = "scroll-sv-main", .name = "ScrollViewer Anchor" },
+                    .hbar = .visible,
+                    .vbar = .hidden,
+                    .vanchor = 1,
+                    .on_scrollend = scrolled,
+                }, .{wideContent(ui, "H Visible / V Hidden / VAnchor=1.0")}),
+                zx.scroll(ui, .{
+                    .w = 260,
+                    .h = 160,
+                    .a11y = .{ .id = "scroll-sv-locked", .name = "ScrollViewer VLocked" },
+                    .vmode = .disabled,
+                }, .{wideContent(ui, "VScrollMode=Disabled")}),
+            }),
+        }, ui.fmt("Scroll completed: {d}", .{s.done}))),
     });
 }
